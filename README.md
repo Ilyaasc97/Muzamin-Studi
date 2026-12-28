@@ -6,7 +6,7 @@
 [![Flutter](https://img.shields.io/badge/Flutter-3.24+-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-00A98F?style=for-the-badge)](https://flutter.dev)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-1.0.0-emerald?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/Version-1.0.3-emerald?style=for-the-badge)](#)
 
 *أستوديو احترافي مفتوح المصدر لمزامنة الصوت مع النصوص الإسلامية (القرآن الكريم، الأحاديث النبوية، فصول الكتب، الأدعية والأذكار) بدقة المللي ثانية وتصديرها بصيغ إنتاجية فائقة الخفة.*
 
@@ -74,8 +74,8 @@
 ### التشغيل في وضع التطوير
 ```powershell
 # 1. استنساخ المستودع
-git clone https://github.com/your-username/tafsir_timing_tool.git
-cd tafsir_timing_tool
+git clone https://github.com/Ilyaasc97/Muzamin-Studi.git
+cd Muzamin-Studi
 
 # 2. تحميل الحزم والاعتماديات
 flutter pub get
@@ -106,31 +106,37 @@ flutter build apk --release
 
 ```
 lib/
-├── main.dart                      # نقطة الدخول، إعدادات اللغات والثيم
+├── main.dart                                # نقطة الدخول، إعدادات اللغات والثيم
+├── config/
+│   └── app_localization.dart                # إعدادات الترجمة (ar, en, so)
 ├── core/
-│   └── app_logger.dart            # نظام تسجيل الأحداث والأخطاء الموحد
+│   └── app_logger.dart                      # نظام تسجيل الأحداث والأخطاء الموحد
 ├── controllers/
-│   └── timing_session.dart        # محرك إدارة الجلسة ومشغل الصوت والتلقيم
+│   └── timing_session.dart                  # محرك إدارة الجلسة ومشغل الصوت والتلقيم
 ├── models/
-│   ├── timing_entry.dart          # نموذج المقطع الزمني، حساب الأجزاء، و JSON
-│   └── segment_type.dart          # تصنيفات المقاطع الخمسة
+│   ├── preloaded_script_item.dart           # نموذج عنصر النص المسبق
+│   ├── segment_type.dart                    # تصنيفات المقاطع الخمسة
+│   └── timing_entry.dart                    # نموذج المقطع الزمني، حساب الأجزاء، و JSON
 ├── services/
-│   ├── json_export_service.dart   # محرك تصدير JSON فائق الخفة
-│   ├── multi_format_export_service.dart # تصدير VTT, SRT, Dart Seed
-│   ├── quran_api_service.dart     # جلب الآيات والصفحات محلياً وأوفلاين
-│   ├── quran_font_service.dart    # محمل خطوط صفحات المصحف الديناميكي
-│   ├── settings_service.dart      # إدارة الثيم والاختصارات والتأخير
-│   └── waveform_service.dart      # توليد ورسم الموجات الصوتية
+│   ├── audio_cache_service.dart             # إدارة الذاكرة المؤقتة للصوتيات
+│   ├── audio_download_service.dart          # تنزيل الملفات الصوتية من الروابط
+│   ├── json_export_service.dart             # محرك تصدير JSON فائق الخفة
+│   ├── multi_format_export_service.dart     # تصدير VTT, SRT, Dart Seed
+│   ├── quran_api_service.dart               # جلب الآيات والصفحات محلياً وأوفلاين
+│   ├── quran_font_service.dart              # محمل خطوط صفحات المصحف الديناميكي
+│   ├── session_backup_service.dart          # الحفظ التلقائي واستعادة الجلسات
+│   ├── session_import_service.dart          # استيراد جلسات JSON
+│   ├── settings_service.dart                # إدارة الثيم والاختصارات والتأخير والمجلدات
+│   └── waveform_service.dart                # توليد ورسم الموجات الصوتية
 ├── screens/
-│   ├── home_screen.dart           # شاشة الأستوديو الرئيسية
-│   └── settings_screen.dart       # شاشة الإعدادات وتخصيص الاختصارات
+│   ├── home/                                # شاشة الأستوديو الرئيسية ومكوناتها
+│   └── settings/                            # شاشة الإعدادات وأقسامها
 └── widgets/
-    ├── session_metadata_card.dart # شريط التحكم بالملف وبطاقة الآية القرآنية الموسطة
-    ├── player_panel.dart          # مشغل الصوت، سرعة التشغيل، والموجة الصوتية
-    ├── record_button.dart         # زر التسجيل التفاعلي
-    ├── entries_list.dart          # قائمة المقاطع المسجلة مع إمكانية التعديل
-    ├── quran_fetch_dialog.dart    # نافذة اختيار السورة والصفحة وجلب الآيات
-    └── export_bar.dart            # شريط التصدير متعدد الصيغ
+    ├── common/                              # عناصر مشتركة (اللغة، أزرار النافذة)
+    ├── dialogs/                             # نوافذ الحوار (جلب القرآن، التلقيم، الدليل)
+    ├── entries/                             # قائمة المقاطع المسجلة وتعديلها
+    ├── player/                              # مشغل الصوت، الموجة، زر التسجيل، الأنواع
+    └── session/                             # بيانات الجلسة وشريط التصدير
 ```
 
 ---

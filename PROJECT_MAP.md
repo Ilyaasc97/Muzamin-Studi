@@ -43,34 +43,37 @@
 
 ```
 lib/
+├── main.dart
 ├── config/
-│   └── app_localization.dart         # Multi-language engine (ar, en, so)
+│   └── app_localization.dart              # Multi-language engine (ar, en, so)
 ├── core/
-│   └── app_logger.dart               # Non-blocking async lightweight logger
+│   └── app_logger.dart                    # Non-blocking async lightweight logger
 ├── models/
-│   ├── segment_type.dart             # Enum: quran, hadith, chapter, dhikr, custom
-│   └── timing_entry.dart             # Universal timestamp entity with `page` (SyncSegment alias)
+│   ├── preloaded_script_item.dart         # Preloaded script item model
+│   ├── segment_type.dart                  # Enum: quran, hadith, chapter, dhikr, custom
+│   └── timing_entry.dart                  # Universal timestamp entity with `page`
 ├── controllers/
-│   └── timing_session.dart           # Audio state + Tap-to-Time + Script Preloader + Active Page
+│   └── timing_session.dart                # Audio state + Tap-to-Time + Script Preloader + Active Page
 ├── services/
-│   ├── json_export_service.dart      # Multi-segment JSON exporter (Schema v2 with page)
-│   ├── multi_format_export_service.dart # Dart seed code (with page), WebVTT, and SRT exporter
-│   ├── settings_service.dart         # Keybindings, latency offset, theme persistence (ChangeNotifier)
-│   └── waveform_service.dart         # RMS Byte Energy waveform generator & curve smoother
+│   ├── audio_cache_service.dart           # Remote audio cache management
+│   ├── audio_download_service.dart        # HTTP audio download with progress & cancellation
+│   ├── json_export_service.dart           # Multi-segment JSON exporter (Schema v2 with page)
+│   ├── multi_format_export_service.dart   # Dart seed code (with page), WebVTT, and SRT exporter
+│   ├── quran_api_service.dart             # Offline QPC V2 Quran data & surah lookup
+│   ├── quran_font_service.dart            # Dynamic Mushaf page font loader (QCF2001-QCF2604)
+│   ├── session_backup_service.dart        # Auto-save & session recovery persistence
+│   ├── session_import_service.dart        # JSON session import & parsing
+│   ├── settings_service.dart              # Keybindings, latency offset, folders, theme persistence
+│   └── waveform_service.dart              # RMS Byte Energy waveform generator & curve smoother
 ├── screens/
-│   ├── home_screen.dart              # Responsive studio interface + Global Shortcuts (1-5) + Brand Logo
-│   └── settings_screen.dart          # Modernized Settings: Theme, Latency (+/- 50ms), Shortcuts
+│   ├── home/                              # Main studio screen, shortcuts, drop handler, panels
+│   └── settings/                          # Settings screen, sections, shortcut picker dialog
 └── widgets/
-    ├── type_selector_chips.dart      # Quick switch between segment types + Page Stepper (+1)
-    ├── session_metadata_card.dart    # Audio input + Preload Script + Lesson metadata
-    ├── preload_script_dialog.dart    # Text / Script pasting modal
-    ├── player_panel.dart             # Timecode, waveform stream, seek controls
-    ├── waveform_widget.dart          # RMS Color-coded interactive waveform with live playhead & zoom
-    ├── record_button.dart            # Active segment dynamic trigger with live elapsed counter
-    ├── entries_list.dart             # Filterable list of stamped items with Page badges
-    ├── segment_edit_dialog.dart      # Quick edit modal for label, page, and numbers
-    ├── export_bar.dart               # Statistics summary & Multi-Format export
-    └── language_selector.dart        # Language switcher dropdown
+    ├── common/                            # desktop_window_controls, language_selector
+    ├── dialogs/                           # quran_fetch_dialog, preload_script_dialog, user_guide_dialog
+    ├── entries/                           # entries_list, entry_tile, pending_banner, dialogs
+    ├── player/                            # player_panel, waveform_widget, waveform_painter, record_button, type_selector_chips
+    └── session/                           # session_metadata_card, export_bar
 ```
 
 ---

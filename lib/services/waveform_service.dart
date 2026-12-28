@@ -17,7 +17,6 @@ class WaveformService extends ChangeNotifier {
   bool _generating = false;
 
   List<double> get peaks => _peaks;
-  String? get currentFilePath => _currentFilePath;
   bool get isGenerating => _generating;
 
   /// توليد بيانات الموجة من ملف محلي

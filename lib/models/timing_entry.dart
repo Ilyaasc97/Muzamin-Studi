@@ -174,5 +174,3 @@ class TimingEntry {
         textArabic,
       );
 }
-
-typedef SyncSegment = TimingEntry;

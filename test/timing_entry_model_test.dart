@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tafsir_timing_tool/models/timing_entry.dart';
 
 void main() {
-  group('TimingEntry / SyncSegment', () {
+  group('TimingEntry', () {
     test('formatTime يعرض دقائق وثوانٍ ومللي ثانية بشكل صحيح', () {
       expect(TimingEntry.formatTime(0), '00:00.000');
       expect(TimingEntry.formatTime(1000), '00:01.000');

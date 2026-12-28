@@ -1,19 +1,14 @@
 {
   "app_title": "مُزامِن",
   "app_subtitle": "استوديو مزامنة الصوتيات والنصوص الإسلامية للمطورين",
-  
   "common": {
     "cancel": "إلغاء",
-    "delete": "حذف",
-    "export": "تصدير",
     "import": "استيراد",
     "settings": "الإعدادات",
     "loading": "جاري التحميل...",
-    "error": "خطأ",
     "success": "نجح",
     "clear": "مسح"
   },
-
   "smart_split": {
     "tooltip": "التقسيم الذكي حسب السكتات وفترات الصمت",
     "title": "التقسيم التلقائي حسب السكتات",
@@ -24,13 +19,11 @@
     "created_count": "تم إنشاء {count} مقطعاً مبدئياً بنجاح",
     "none_detected": "لم يتم العثور على سكتات واضحة بالإعدادات الحالية"
   },
-
   "quran": {
     "auto_fetch_title": "جلب الآيات القرآنية بالرسم العثماني",
     "auto_fetch_subtitle": "تحميل نصوص الآيات بدقة مع أرقام الصفحات وتلقيمها فوراً للاستوديو",
     "tab_by_surah": "حسب السورة ونطاق الآيات",
     "tab_by_page": "حسب صفحة المصحف",
-    "select_surah": "اختر السورة",
     "from_surah": "من سورة",
     "to_surah": "إلى سورة",
     "from_verse": "من آية",
@@ -48,14 +41,11 @@
     "load_to_studio_btn": "تلقيم الآيات إلى الاستوديو",
     "loaded_success": "تم تلقيم {count} آية قرآنية إلى طابور التسجيل بنجاح"
   },
-
   "script": {
     "preload_title": "تلقيم نصوص مسبقة للمزامنة التلقائية",
     "preload_btn": "تلقيم نصوص",
     "script_hint": "الصق هنا نصوص الآيات أو الأحاديث أو الفصول (سطر لكل فقرة)...",
-    "lines_loaded": "تم تحميل {count} نصاً جاهزاً للربط التلقائي",
     "current_next": "النص التالي للربط:",
-    "active_verse": "الآية / النص الحالي للتسجيل",
     "prev": "الرجوع للسطر السابق",
     "skip": "تخطي هذا السطر",
     "clear": "إلغاء التلقيم",
@@ -63,10 +53,8 @@
     "import_txt": "استيراد من ملف نصي (.txt)",
     "line_count": "{count} سطر",
     "auto_link_info": "عند التسجيل (Enter)، سيتم ربط كل سطر بالتوقيت بالترتيب آلياً.",
-    "remaining": "{count} متبقي",
     "progress": "الآية {current} من {total}"
   },
-
   "export_formats": {
     "title": "خيارات التصدير للمطورين",
     "json": "ملف JSON الشامل (Schema v2)",
@@ -78,7 +66,6 @@
     "csv": "جدول بيانات إكسل / Excel & CSV (.csv)",
     "manifest": "فهرس المشروع الشامل / Manifest (.json)"
   },
-
   "file": {
     "open_audio": "فتح ملف صوتي",
     "no_file_selected": "لم يتم اختيار ملف صوتي",
@@ -88,21 +75,16 @@
     "more_actions": "المزيد من الإجراءات",
     "loaded_audio": "تم تحميل الملف الصوتي: {file}"
   },
-
   "drop": {
     "title": "أفلت الملف هنا للتحميل المباشر",
     "subtitle": "يدعم ملفات الصوت (MP3, WAV, M4A...) وملفات التوقيت (JSON)"
   },
-
   "player": {
     "speed": "السرعة",
     "latency_offset": "تعويض التأخير (ms)",
     "adjust_latency_up": "زيادة (+50ms)",
     "adjust_latency_down": "تقليل (-50ms)",
-    "play_pause": "تشغيل / إيقاف",
     "replay_from_start": "استمع من البداية",
-    "position": "الموضع",
-    "waveform": "الموجة الصوتية",
     "no_waveform_data": "لا توجد بيانات موجة",
     "zoom_in": "تكبير الموجة",
     "zoom_out": "تصغير الموجة",
@@ -112,33 +94,24 @@
     "speed_down": "تقليل السرعة (-0.05x)",
     "normal_speed": "السرعة الطبيعية (1.0x)"
   },
-
   "recording": {
-    "record_verse": "تسجيل الآية",
     "start_recording": "تحديد بداية: {type} #{count}",
     "end_recording": "تحديد نهاية: {type} #{count}",
-    "start_verse": "بدء تسجيل الآية",
-    "end_verse": "إنهاء الآية {count}",
     "pending_verse": "الآية {count} قيد التسجيل",
     "pending_banner": "{type} #{count} قيد التسجيل — البداية: {start}. {hint}.",
-    "pending_start": "البداية",
     "press_enter_at_end": "اضغط Enter عند نهايتها",
     "cancel_tooltip": "إلغاء التحديد الحالي (Esc)"
   },
-
   "errors": {
     "invalid_url": "أدخل رابطاً صحيحاً يبدأ بـ http:// أو https://",
     "load_failed": "فشل في تحميل الملف",
-    "download_failed": "فشل تحميل الملف الصوتي من الرابط",
     "download_cancelled": "تم إلغاء التحميل",
     "timeout": "انتهت مهلة الاتصال بالخادم",
     "file_not_found": "الملف غير موجود: {path}"
   },
-
   "entries": {
     "recorded_timestamps": "التوقيتات المسجلة",
     "no_timestamps": "لا توجد توقيتات بعد",
-    "verse_number": "الآية",
     "duration": "المدة",
     "start_time": "البداية",
     "end_time": "النهاية",
@@ -150,18 +123,11 @@
     "edit_tooltip": "تعديل المقطع",
     "undo_tooltip": "تراجع عن آخر إدخال (Ctrl+Z)",
     "delete_all_tooltip": "حذف الكل",
-    "upcoming_verse": "الآية القادمة في قائمة الانتظار",
-    "remaining": "المتبقي",
-    "skip_line": "تخطي الآية",
-    "prev_line": "الآية السابقة",
     "quick_edit_time": "تعديل التوقيت الدقيق",
     "use_current_pos": "موضع المؤشر الحالي",
-    "set_start": "تعيين البداية",
-    "set_end": "تعيين النهاية",
     "preview_clip": "استماع للمقطع",
     "save_time": "حفظ التوقيت"
   },
-
   "export": {
     "verses_ready": "آية جاهزة للتصدير",
     "segments_ready": "{count} مقطع جاهز للتصدير",
@@ -176,15 +142,11 @@
     "audio_url_hint": "https://pub-xxx.r2.dev/tafsiirapp/baqarah_01.mp3",
     "export_json_btn": "تصدير JSON"
   },
-
   "import": {
     "import_success": "تم استيراد {count} آية بنجاح",
     "import_error": "خطأ في الاستيراد",
-    "no_verses": "لا توجد آيات في الملف المستورد",
-    "file_not_found": "الملف غير موجود",
-    "invalid_json": "ملف JSON غير صالح"
+    "no_verses": "لا توجد آيات في الملف المستورد"
   },
-
   "dialog": {
     "delete_all_question": "حذف جميع التوقيتات؟",
     "delete_all_warning": "لا يمكن التراجع عن هذا الإجراء.",
@@ -195,7 +157,6 @@
     "start_fresh": "بدء جلسة جديدة",
     "session_resumed_success": "تم استئناف الجلسة السابقة واسترجاع {count} مقطعاً بنجاح"
   },
-
   "settings": {
     "title": "الإعدادات",
     "appearance": "المظهر",
@@ -250,57 +211,18 @@
       "delete_all": "حذف جميع التوقيتات"
     }
   },
-
   "keyboard": {
-    "shortcuts_title": "اختصارات لوحة المفاتيح",
-    "space": "Space",
     "space_desc": "تشغيل / إيقاف مؤقت",
     "enter": "Enter",
     "enter_desc": "تسجيل البداية ثم النهاية",
-    "arrow_right": "→",
     "arrow_right_desc": "تقديم 5 ثوانٍ",
-    "arrow_left": "←",
     "arrow_left_desc": "تأخير 5 ثوانٍ",
-    "arrow_up": "↑",
     "arrow_up_desc": "تقديم 30 ثانية",
-    "arrow_down": "↓",
     "arrow_down_desc": "تأخير 30 ثانية",
-    "escape": "Esc",
     "escape_desc": "إلغاء بداية قيد التسجيل",
-    "ctrl_z": "Ctrl+Z",
     "ctrl_z_desc": "تراجع عن آخر إدخال (Undo)",
-    "delete": "Delete",
-    "delete_desc": "حذف جميع التوقيتات",
-    "switch_type": "تبديل النوع (1-5)",
-    "switch_type_desc": "1-5 = تبديل نوع المقطع (آية / حديث / فصل / ذكر / فقرة)",
-    "switch_type_hint": "اضغط 1-5 للتبديل السريع"
+    "switch_type_desc": "1-5 = تبديل نوع المقطع (آية / حديث / فصل / ذكر / فقرة)"
   },
-
-  "shortcuts": {
-    "shortcuts_title": "اختصارات لوحة المفاتيح",
-    "space": "Space",
-    "space_desc": "تشغيل / إيقاف مؤقت",
-    "enter": "Enter",
-    "enter_desc": "تسجيل البداية ثم النهاية",
-    "arrow_right": "→",
-    "arrow_right_desc": "تقديم 5 ثوانٍ",
-    "arrow_left": "←",
-    "arrow_left_desc": "تأخير 5 ثوانٍ",
-    "arrow_up": "↑",
-    "arrow_up_desc": "تقديم 30 ثانية",
-    "arrow_down": "↓",
-    "arrow_down_desc": "تأخير 30 ثانية",
-    "escape": "Esc",
-    "escape_desc": "إلغاء بداية قيد التسجيل",
-    "ctrl_z": "Ctrl+Z",
-    "ctrl_z_desc": "تراجع عن آخر إدخال (Undo)",
-    "delete": "Delete",
-    "delete_desc": "حذف جميع التوقيتات",
-    "switch_type": "تبديل النوع (1-5)",
-    "switch_type_desc": "1-5 = تبديل نوع المقطع (آية / حديث / فصل / ذكر / فقرة)",
-    "switch_type_hint": "اضغط 1-5 للتبديل السريع"
-  },
-
   "segment_types": {
     "title": "نوع المقطع النشط",
     "quran": "آية قرآنية",
@@ -314,24 +236,13 @@
     "custom": "فقرة خاصة",
     "custom_short": "فقرة"
   },
-
-  "types": {
-    "quran": "آية قرآنية",
-    "hadith": "حديث نبوي",
-    "chapter": "باب / فصل",
-    "dhikr": "ذكر / دعاء",
-    "custom": "فقرة خاصة"
-  },
-
   "language": {
     "select_language": "اختيار لغة الواجهة"
   },
-
   "filter": {
     "all": "الكل",
     "no_results": "لا توجد عناصر مطابقة للتصفية الحالية"
   },
-
   "edit": {
     "title": "تعديل المقطع",
     "type": "نوع المقطع",
@@ -345,7 +256,6 @@
     "text_arabic": "النص العربي",
     "text_arabic_hint": "النص العربي للآية أو الحديث..."
   },
-
   "guide": {
     "dialog_title": "دليل الاستخدام ومرحباً بك في مُزامِن",
     "tab_about": "عن المشروع والهدف",

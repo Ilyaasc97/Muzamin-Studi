@@ -213,11 +213,6 @@ class SettingsService extends ChangeNotifier {
     } catch (_) {}
   }
 
-  String getShortcutDisplay(String action) {
-    final key = _shortcuts[action] ?? _defaultShortcuts[action] ?? '';
-    return formatKeyForDisplay(key);
-  }
-
   String formatKeyForDisplay(String key) {
     return key
         .replaceAll('Control', 'Ctrl')

@@ -61,8 +61,6 @@ class AppLocalization {
     await EasyLocalization.ensureInitialized();
   }
 
-  static Locale getDefaultLocale() => const Locale('ar');
-
   static String getLanguageName(String languageCode) {
     switch (languageCode) {
       case 'ar':
@@ -74,11 +72,5 @@ class AppLocalization {
       default:
         return languageCode;
     }
-  }
-
-  static bool isRTL(BuildContext context) {
-    final currentLocale =
-        EasyLocalization.of(context)?.currentLocale ?? const Locale('ar');
-    return currentLocale.languageCode == 'ar';
   }
 }

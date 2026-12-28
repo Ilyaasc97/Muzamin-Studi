@@ -55,3 +55,6 @@ windows/flutter/ephemeral/
 *.opus
 sync_*.json
 export_*.json
+
+# Logs
+*.log

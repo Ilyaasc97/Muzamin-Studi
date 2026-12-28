@@ -100,8 +100,6 @@ class TimingSession extends ChangeNotifier {
   List<TimingEntry> get entries => List<TimingEntry>.unmodifiable(_entries);
   List<String> get preloadedScript =>
       List<String>.unmodifiable(_preloadedScript.map((e) => e.text));
-  List<PreloadedScriptItem> get preloadedScriptItems =>
-      List<PreloadedScriptItem>.unmodifiable(_preloadedScript);
   int get scriptIndex => _scriptIndex;
   bool get hasPreloadedScript =>
       _preloadedScript.isNotEmpty && _scriptIndex < _preloadedScript.length;
@@ -117,8 +115,6 @@ class TimingSession extends ChangeNotifier {
       currentScriptItem?.fontFamily ??
       QuranFontService.getFontFamilyForPage(currentScriptPage);
   int? get currentScriptVerseNumber => currentScriptItem?.verseNumber ?? _nextVerse;
-  int get remainingScriptCount =>
-      hasPreloadedScript ? _preloadedScript.length - _scriptIndex : 0;
 
   bool get hasPendingStart => _pendingStartMs != null;
   int? get pendingStartMs => _pendingStartMs;
@@ -191,19 +187,6 @@ class TimingSession extends ChangeNotifier {
     notifyListeners();
   }
 
-  void decrementPage() {
-    if (_activePage != null && _activePage! > 1) {
-      _activePage = _activePage! - 1;
-      QuranFontService.instance.ensurePageFontLoaded(_activePage!);
-      notifyListeners();
-    }
-  }
-
-  void setNextVerse(int num) {
-    _nextVerse = math.max(1, num);
-    notifyListeners();
-  }
-
   void _syncCurrentScriptState() {
     if (hasPreloadedScript) {
       final item = _preloadedScript[_scriptIndex];
@@ -245,14 +228,6 @@ class TimingSession extends ChangeNotifier {
     _scriptIndex = 0;
     _syncCurrentScriptState();
     AppLogger.instance.info('تم تحميل ${_preloadedScript.length} نصاً للتلقيم التلقائي');
-    notifyListeners();
-  }
-
-  void setPreloadedItems(List<PreloadedScriptItem> items) {
-    _preloadedScript.clear();
-    _preloadedScript.addAll(items);
-    _scriptIndex = 0;
-    _syncCurrentScriptState();
     notifyListeners();
   }
 

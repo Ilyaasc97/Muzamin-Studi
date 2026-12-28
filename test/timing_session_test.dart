@@ -136,18 +136,15 @@ void main() {
       expect(session.canSkipScriptLine, true);
       expect(session.totalScriptCount, 3);
       expect(session.currentScriptVerseIndex, 1);
-      expect(session.remainingScriptCount, 3);
       expect(session.currentScriptLine, 'الآية الأولى');
 
       session.skipScriptLine();
       expect(session.canPrevScriptLine, true);
-      expect(session.remainingScriptCount, 2);
       expect(session.currentScriptVerseIndex, 2);
       expect(session.currentScriptLine, 'الآية الثانية');
 
       session.prevScriptLine();
       expect(session.canPrevScriptLine, false);
-      expect(session.remainingScriptCount, 3);
       expect(session.currentScriptVerseIndex, 1);
       expect(session.currentScriptLine, 'الآية الأولى');
 

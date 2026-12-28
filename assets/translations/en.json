@@ -1,19 +1,14 @@
 {
   "app_title": "Muzamin",
   "app_subtitle": "Islamic Audio-Text Synchronization Studio for Developers",
-  
   "common": {
     "cancel": "Cancel",
-    "delete": "Delete",
-    "export": "Export",
     "import": "Import",
     "settings": "Settings",
     "loading": "Loading...",
-    "error": "Error",
     "success": "Success",
     "clear": "Clear"
   },
-
   "smart_split": {
     "tooltip": "Smart Silence & Pause Auto-Detection",
     "title": "Auto-Split by Pauses",
@@ -24,13 +19,11 @@
     "created_count": "Successfully created {count} draft segments",
     "none_detected": "No distinct pauses detected with current settings"
   },
-
   "quran": {
     "auto_fetch_title": "Fetch Quranic Verses (Uthmani Script)",
     "auto_fetch_subtitle": "Accurately download verse texts with page numbers and load directly to studio",
     "tab_by_surah": "By Surah & Verse Range",
     "tab_by_page": "By Mushaf Page",
-    "select_surah": "Select Surah",
     "from_surah": "From Surah",
     "to_surah": "To Surah",
     "from_verse": "From Verse",
@@ -48,14 +41,11 @@
     "load_to_studio_btn": "Load Verses into Studio",
     "loaded_success": "Successfully loaded {count} Quran verses into script queue"
   },
-
   "script": {
     "preload_title": "Pre-load Script for Auto-Linking",
     "preload_btn": "Pre-load Script",
     "script_hint": "Paste verses, Hadiths, or chapters here (one per line)...",
-    "lines_loaded": "{count} lines loaded and ready for auto-linking",
     "current_next": "Next line to link:",
-    "active_verse": "Active Text / Ayah to Record",
     "prev": "Previous line",
     "skip": "Skip this line",
     "clear": "Clear Script",
@@ -63,10 +53,8 @@
     "import_txt": "Import from text file (.txt)",
     "line_count": "{count} lines",
     "auto_link_info": "Upon recording (Enter), each line is automatically attached in sequence.",
-    "remaining": "{count} remaining",
     "progress": "Ayah {current} of {total}"
   },
-
   "export_formats": {
     "title": "Developer Export Options",
     "json": "Master JSON (Schema v2)",
@@ -78,7 +66,6 @@
     "csv": "Excel / CSV Spreadsheet (.csv)",
     "manifest": "Unified Project Manifest (.json)"
   },
-
   "file": {
     "open_audio": "Open audio file",
     "no_file_selected": "No audio file selected",
@@ -88,21 +75,16 @@
     "more_actions": "More actions",
     "loaded_audio": "Loaded audio file: {file}"
   },
-
   "drop": {
     "title": "Drop file here to load directly",
     "subtitle": "Supports audio files (MP3, WAV, M4A...) and timing files (JSON)"
   },
-
   "player": {
     "speed": "Speed",
     "latency_offset": "Latency Offset (ms)",
     "adjust_latency_up": "Increase (+50ms)",
     "adjust_latency_down": "Decrease (-50ms)",
-    "play_pause": "Play / Pause",
     "replay_from_start": "Replay from start",
-    "position": "Position",
-    "waveform": "Waveform",
     "no_waveform_data": "No waveform data available",
     "zoom_in": "Zoom In Waveform",
     "zoom_out": "Zoom Out Waveform",
@@ -112,33 +94,24 @@
     "speed_down": "Slow Down (-0.05x)",
     "normal_speed": "Normal Speed (1.0x)"
   },
-
   "recording": {
-    "record_verse": "Record Verse",
     "start_recording": "Mark Start: {type} #{count}",
     "end_recording": "Mark End: {type} #{count}",
-    "start_verse": "Start verse recording",
-    "end_verse": "End verse {count}",
     "pending_verse": "Verse {count} is recording",
     "pending_banner": "{type} #{count} is recording — Start: {start}. {hint}.",
-    "pending_start": "Start",
     "press_enter_at_end": "Press Enter at the end",
     "cancel_tooltip": "Cancel current boundary (Esc)"
   },
-
   "errors": {
     "invalid_url": "Enter a valid URL starting with http:// or https://",
     "load_failed": "Failed to load file",
-    "download_failed": "Failed to download audio from URL",
     "download_cancelled": "Download cancelled",
     "timeout": "Connection timed out",
     "file_not_found": "File not found: {path}"
   },
-
   "entries": {
     "recorded_timestamps": "Recorded Timestamps",
     "no_timestamps": "No timestamps yet",
-    "verse_number": "Verse",
     "duration": "Duration",
     "start_time": "Start",
     "end_time": "End",
@@ -150,18 +123,11 @@
     "edit_tooltip": "Edit segment",
     "undo_tooltip": "Undo last entry (Ctrl+Z)",
     "delete_all_tooltip": "Delete all",
-    "upcoming_verse": "Upcoming Verse in Queue",
-    "remaining": "Remaining",
-    "skip_line": "Skip Verse",
-    "prev_line": "Previous Verse",
     "quick_edit_time": "Fine Timing Adjustment",
     "use_current_pos": "Current Playhead Position",
-    "set_start": "Set Start",
-    "set_end": "Set End",
     "preview_clip": "Preview Clip",
     "save_time": "Save Timing"
   },
-
   "export": {
     "verses_ready": "verses ready to export",
     "segments_ready": "{count} segments ready to export",
@@ -176,15 +142,11 @@
     "audio_url_hint": "https://pub-xxx.r2.dev/tafsiirapp/baqarah_01.mp3",
     "export_json_btn": "Export JSON"
   },
-
   "import": {
     "import_success": "Successfully imported {count} verses",
     "import_error": "Import error",
-    "no_verses": "No verses found in imported file",
-    "file_not_found": "File not found",
-    "invalid_json": "Invalid JSON file"
+    "no_verses": "No verses found in imported file"
   },
-
   "dialog": {
     "delete_all_question": "Delete all timestamps?",
     "delete_all_warning": "This action cannot be undone.",
@@ -195,7 +157,6 @@
     "start_fresh": "Start Fresh",
     "session_resumed_success": "Previous session resumed with {count} segments successfully"
   },
-
   "settings": {
     "title": "Settings",
     "appearance": "Appearance",
@@ -250,57 +211,18 @@
       "delete_all": "Delete all timestamps"
     }
   },
-
   "keyboard": {
-    "shortcuts_title": "Keyboard Shortcuts",
-    "space": "Space",
     "space_desc": "Play / Pause",
     "enter": "Enter",
     "enter_desc": "Mark Start then End",
-    "arrow_right": "→",
     "arrow_right_desc": "Seek forward 5s",
-    "arrow_left": "←",
     "arrow_left_desc": "Seek backward 5s",
-    "arrow_up": "↑",
     "arrow_up_desc": "Seek forward 30s",
-    "arrow_down": "↓",
     "arrow_down_desc": "Seek backward 30s",
-    "escape": "Esc",
     "escape_desc": "Cancel pending mark",
-    "ctrl_z": "Ctrl+Z",
     "ctrl_z_desc": "Undo last entry",
-    "delete": "Delete",
-    "delete_desc": "Delete all timestamps",
-    "switch_type": "Switch Type (1-5)",
-    "switch_type_desc": "1-5 = Switch segment type (Quran / Hadith / Chapter / Dhikr / Custom)",
-    "switch_type_hint": "Press 1-5 to quick switch"
+    "switch_type_desc": "1-5 = Switch segment type (Quran / Hadith / Chapter / Dhikr / Custom)"
   },
-
-  "shortcuts": {
-    "shortcuts_title": "Keyboard Shortcuts",
-    "space": "Space",
-    "space_desc": "Play / Pause Audio",
-    "enter": "Enter",
-    "enter_desc": "Mark Start then End (Tap-to-Time)",
-    "arrow_right": "→",
-    "arrow_right_desc": "Seek Forward 5s",
-    "arrow_left": "←",
-    "arrow_left_desc": "Seek Backward 5s",
-    "arrow_up": "↑",
-    "arrow_up_desc": "Seek Forward 30s",
-    "arrow_down": "↓",
-    "arrow_down_desc": "Seek Backward 30s",
-    "escape": "Esc",
-    "escape_desc": "Cancel Pending Start",
-    "ctrl_z": "Ctrl+Z",
-    "ctrl_z_desc": "Undo Last Entry (Sync)",
-    "delete": "Delete",
-    "delete_desc": "Delete All Timestamps",
-    "switch_type": "Switch Type (1-5)",
-    "switch_type_desc": "1-5 = Switch segment type (Quran / Hadith / Chapter / Dhikr / Custom)",
-    "switch_type_hint": "Press 1-5 to quick switch"
-  },
-
   "segment_types": {
     "title": "Active Segment Type",
     "quran": "Quran Verse",
@@ -314,24 +236,13 @@
     "custom": "Custom Paragraph",
     "custom_short": "Custom"
   },
-
-  "types": {
-    "quran": "Quran Verse",
-    "hadith": "Prophetic Hadith",
-    "chapter": "Chapter / Section",
-    "dhikr": "Dhikr / Dua",
-    "custom": "Custom Paragraph"
-  },
-
   "language": {
     "select_language": "Select Display Language"
   },
-
   "filter": {
     "all": "All",
     "no_results": "No entries match the current filter"
   },
-
   "edit": {
     "title": "Edit Segment",
     "type": "Segment Type",
@@ -345,7 +256,6 @@
     "text_arabic": "Arabic Text",
     "text_arabic_hint": "Arabic text for verse or hadith..."
   },
-
   "guide": {
     "dialog_title": "User Guide & Welcome to Muzamin",
     "tab_about": "About & Purpose",

@@ -1,19 +1,14 @@
 {
   "app_title": "Muzamin",
   "app_subtitle": "Isku-xiraha Codka iyo Qoraalka ee Horumariyayaasha",
-  
   "common": {
     "cancel": "Batal",
-    "delete": "Tirtir",
-    "export": "Soo saari",
     "import": "Soo gelid",
     "settings": "Soojitooyin",
     "loading": "Waa la xamaadiya...",
-    "error": "Khalad",
     "success": "Guul",
     "clear": "Tirtir"
   },
-
   "smart_split": {
     "tooltip": "Kala-qaybinta Tooska ah ee Aamusnaanta",
     "title": "Kala-qaybinta Tooska ah ee Hakashooyinka",
@@ -24,13 +19,11 @@
     "created_count": "Waxaa si guul leh loo abuuray {count} qaybood oo horudhac ah",
     "none_detected": "Lama helin hakashooyin cad oo lagu kala qaybiyo"
   },
-
   "quran": {
     "auto_fetch_title": "Ka soo qaado Aayadaha Qur'aanka (Farta Cusmaaniga)",
     "auto_fetch_subtitle": "Si toos ah u soo deji qoraalka aayadaha iyo bogagga Musxafka",
     "tab_by_surah": "Suuradda iyo Tirada Aayadaha",
     "tab_by_page": "Bogga Musxafka",
-    "select_surah": "Dooro Suuradda",
     "from_surah": "Laga bilaabo Suuradda",
     "to_surah": "Ilaa Suuradda",
     "from_verse": "Laga bilaabo Aayadda",
@@ -48,14 +41,11 @@
     "load_to_studio_btn": "Ku shub Istuudiyaha",
     "loaded_success": "Si guul leh ayaa {count} aayadood loogu shubay istuudiyaha"
   },
-
   "script": {
     "preload_title": "Ku shub Qoraallada Hore si Toos ah loogu xiro",
     "preload_btn": "Ku shub Qoraallo",
     "script_hint": "Halkan ku dheji aayadaha ama xadiisyada (khadkiiba mid)...",
-    "lines_loaded": "{count} qoraal ayaa diyaar u ah isku-xirka",
     "current_next": "Qoraalka ku xiga ee la xiri doono:",
-    "active_verse": "Qoraalka / Aayadda hadda la duubayo",
     "prev": "Khadkii hore",
     "skip": "Ka bood khadkan",
     "clear": "Tirtir Qoraallada",
@@ -63,10 +53,8 @@
     "import_txt": "Ka soo qaado fayl qoraal ah (.txt)",
     "line_count": "{count} khad",
     "auto_link_info": "Markaad riixdo (Enter), khad kasta si toos ah ayaa loogu xiri doonaa codka.",
-    "remaining": "{count} ka haray",
     "progress": "Aayadda {current} ee {total}"
   },
-
   "export_formats": {
     "title": "Dooryada Soo Saarka ee Horumariyayaasha",
     "json": "Faylka JSON Guud (Schema v2)",
@@ -78,7 +66,6 @@
     "csv": "Shaxda Xisaabta Excel / CSV (.csv)",
     "manifest": "Diiwaanka Mashruuca Guud (.json)"
   },
-
   "file": {
     "open_audio": "Fur faylka hadda",
     "no_file_selected": "Faylka hadda ayaa ayan la doortay",
@@ -88,21 +75,16 @@
     "more_actions": "Ficillo dheeraad ah",
     "loaded_audio": "Faylka codka waa la raray: {file}"
   },
-
   "drop": {
     "title": "Halkan ku soo tuur faylka si toos ah loogu shubo",
     "subtitle": "Waxay taageertaa faylasha codka (MP3, WAV, M4A...) iyo faylasha JSON"
   },
-
   "player": {
     "speed": "Xawaaraha",
     "latency_offset": "Dib-u-dhigga (ms)",
     "adjust_latency_up": "Kordhi (+50ms)",
     "adjust_latency_down": "Dhim (-50ms)",
-    "play_pause": "Ciyaari / Jooji",
     "replay_from_start": "Ka bilow bilawga",
-    "position": "Goobta",
-    "waveform": "Mowjadda Codka",
     "no_waveform_data": "Ma jirto xogta mowjadda",
     "zoom_in": "Weynee Mowjadda",
     "zoom_out": "Yaree Mowjadda",
@@ -112,34 +94,25 @@
     "speed_down": "Dhim xawaaraha (-0.05x)",
     "normal_speed": "Xawaaraha caadiga ah (1.0x)"
   },
-
   "recording": {
-    "record_verse": "Qayd Aayadda",
     "start_recording": "Calaamadee Bilowga: {type} #{count}",
     "end_recording": "Calaamadee Dhamaadka: {type} #{count}",
-    "start_verse": "Bilow duubista aayadda",
-    "end_verse": "Dhammee aayadda {count}",
     "pending_verse": "Aayadda {count} ayaa socota",
     "pending_banner": "{type} #{count} waa la duubayaa — Bilawga: {start}. {hint}.",
-    "pending_start": "Bilowga",
     "press_enter_at_end": "Riix Enter marka ay dhamaato",
     "cancel_tooltip": "Jooji xadka hadda (Esc)"
   },
-
   "errors": {
     "invalid_url": "Geli URL sax ah oo ku bilaabma http:// ama https://",
     "load_failed": "Faylka soo dejinta ayaa fashilantay",
-    "download_failed": "Ku guuldareystay soo dejinta codka xiriirinta",
     "download_cancelled": "Soo dejintii waa la joojiyay",
     "timeout": "Waqtigii xiriirka ayaa dhamaaday",
     "file_not_found": "Faylka lama helin: {path}",
     "unsupported_file": "Nooca faylka lama taageero. Fadlan soo tuur fayl cod ah ama faylka JSON"
   },
-
   "entries": {
     "recorded_timestamps": "Waqtiyada la Duubay",
     "no_timestamps": "Wali wax waqtiyo ah ma jiraan",
-    "verse_number": "Aayadda",
     "duration": "Muddada",
     "start_time": "Bilaw",
     "end_time": "Dhamaad",
@@ -151,18 +124,11 @@
     "edit_tooltip": "Wax ka beddel qaybta",
     "undo_tooltip": "Ka noqo galitaankii u dambeeyay (Ctrl+Z)",
     "delete_all_tooltip": "Tirtir dhammaan",
-    "upcoming_verse": "Aayadda xigta ee safka ku jirta",
-    "remaining": "Ka harsan",
-    "skip_line": "Ka bood aayadda",
-    "prev_line": "Aayaddii hore",
     "quick_edit_time": "Hagaajinta waqtiga saxda ah",
     "use_current_pos": "Goobta tilmaamaha hadda",
-    "set_start": "U deji bilaw",
-    "set_end": "U deji dhamaad",
     "preview_clip": "Dhageyso qeybta",
     "save_time": "Keydi waqtiga"
   },
-
   "export": {
     "verses_ready": "aayadood oo diyaar ah",
     "segments_ready": "{count} qaybood oo diyaar ah",
@@ -177,15 +143,11 @@
     "audio_url_hint": "https://pub-xxx.r2.dev/tafsiirapp/baqarah_01.mp3",
     "export_json_btn": "Dhoofi JSON"
   },
-
   "import": {
     "import_success": "Si guul leh ayaa loo soo galiyay {count} aayadood",
     "import_error": "Khalad soo galinta",
-    "no_verses": "Lama helin aayado faylka la soo galiyay",
-    "file_not_found": "Faylka lama helin",
-    "invalid_json": "Faylka JSON ma saxna"
+    "no_verses": "Lama helin aayado faylka la soo galiyay"
   },
-
   "dialog": {
     "delete_all_question": "Ma tirtirtaa dhammaan waqtiyada?",
     "delete_all_warning": "Falkan dib loogama noqon karo.",
@@ -196,7 +158,6 @@
     "start_fresh": "Bilow Cusub",
     "session_resumed_success": "Casharkii hore waa la soo celiyay iyadoo leh {count} qaybood"
   },
-
   "settings": {
     "title": "Soojitooyin",
     "appearance": "Muuqaalka",
@@ -251,57 +212,18 @@
       "delete_all": "Tirtir dhammaan waqtiyada"
     }
   },
-
   "keyboard": {
-    "shortcuts_title": "Toobiyeyaasha Kiiboodhka",
-    "space": "Space",
     "space_desc": "Ciyaari / Jooji",
     "enter": "Enter",
     "enter_desc": "Calaamadee Bilowga ka dibna Dhammaadka",
-    "arrow_right": "→",
     "arrow_right_desc": "Horay u soco 5 ilbiriqsi",
-    "arrow_left": "←",
     "arrow_left_desc": "Dib u noqo 5 ilbiriqsi",
-    "arrow_up": "↑",
     "arrow_up_desc": "Horay u soco 30 ilbiriqsi",
-    "arrow_down": "↓",
     "arrow_down_desc": "Dib u noqo 30 ilbiriqsi",
-    "escape": "Esc",
     "escape_desc": "Kala noqo calaamadeynta socota",
-    "ctrl_z": "Ctrl+Z",
     "ctrl_z_desc": "Ka noqo gelintii u dambaysay",
-    "delete": "Delete",
-    "delete_desc": "Tirtir dhammaan waqtiyada",
-    "switch_type": "Beddel Nooca (1-5)",
-    "switch_type_desc": "1-5 = Beddel nooca qaybta (Aayad / Xadiis / Cutub / Dikri / Gaar)",
-    "switch_type_hint": "Riix 1-5 si aad si dhakhso ah ugu beddesho"
+    "switch_type_desc": "1-5 = Beddel nooca qaybta (Aayad / Xadiis / Cutub / Dikri / Gaar)"
   },
-
-  "shortcuts": {
-    "shortcuts_title": "Furayaasha Fududeynta",
-    "space": "Space",
-    "space_desc": "Daar / Jooji Codka",
-    "enter": "Enter",
-    "enter_desc": "Diiwaangeli Bilowga kadibna Dhammaadka",
-    "arrow_right": "→",
-    "arrow_right_desc": "Horay u soco 5 ilbiriqsi",
-    "arrow_left": "←",
-    "arrow_left_desc": "Dib u noqo 5 ilbiriqsi",
-    "arrow_up": "↑",
-    "arrow_up_desc": "Horay u soco 30 ilbiriqsi",
-    "arrow_down": "↓",
-    "arrow_down_desc": "Dib u noqo 30 ilbiriqsi",
-    "escape": "Esc",
-    "escape_desc": "Batal bilowga socda",
-    "ctrl_z": "Ctrl+Z",
-    "ctrl_z_desc": "Ka noqo wixii ugu dambeeyay",
-    "delete": "Delete",
-    "delete_desc": "Tirtir dhammaan diiwaanka",
-    "switch_type": "Bedel Nooca (1-5)",
-    "switch_type_desc": "1-5 = Bedel nooca qaybta (Aayad / Xadiis / Cutub / Dhikr / Qoraal)",
-    "switch_type_hint": "Riix 1-5 si aad u bedesho"
-  },
-
   "segment_types": {
     "title": "Nooca Qaybta Socota",
     "quran": "Aayad Quraan",
@@ -315,24 +237,13 @@
     "custom": "Qodob Gaar ah",
     "custom_short": "Gaar"
   },
-
-  "types": {
-    "quran": "Aayad Quraan",
-    "hadith": "Xadiis Nabawi",
-    "chapter": "Cutub / Qayb",
-    "dhikr": "Dikri / Duco",
-    "custom": "Qodob Gaar ah"
-  },
-
   "language": {
     "select_language": "Dooro Luqadda Muuqaalka"
   },
-
   "filter": {
     "all": "Dhammaan",
     "no_results": "Ma jiraan gelitaanno ku habboon shaandhaynta hadda"
   },
-
   "edit": {
     "title": "Wax ka beddel Qaybta",
     "type": "Nooca Qaybta",
@@ -346,7 +257,6 @@
     "text_arabic": "Qoraalka Carabiga",
     "text_arabic_hint": "Qoraalka carabiga ee aayadda ama xadiiska..."
   },
-
   "guide": {
     "dialog_title": "Tilmaamaha Isticmaalka & Soo Dhawoow Muzamin",
     "tab_about": "Ku saabsan Mashruuca",

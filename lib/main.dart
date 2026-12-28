@@ -20,16 +20,18 @@ Future<void> main() async {
 
   if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
     try {
-      final window = WindowManager.instance.getCurrent();
-      if (window != null) {
-        window.titleBarStyle = TitleBarStyle.hidden;
-        window.minimumSize = const ui.Size(1000, 680).toNative();
-        window.setSize(const ui.Size(1280, 800).toNative(), false);
-        window.center();
-        window.title = 'Muzamin Studio';
-        window.show();
-        window.focus();
-      }
+      await windowManager.ensureInitialized();
+      const windowOptions = WindowOptions(
+        size: ui.Size(1280, 800),
+        minimumSize: ui.Size(1000, 680),
+        center: true,
+        title: 'Muzamin Studio',
+        titleBarStyle: TitleBarStyle.hidden,
+      );
+      await windowManager.waitUntilReadyToShow(windowOptions, () async {
+        await windowManager.show();
+        await windowManager.focus();
+      });
     } catch (_) {}
   }
 

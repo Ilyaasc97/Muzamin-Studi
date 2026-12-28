@@ -17,89 +17,75 @@ class DesktopWindowControls extends StatefulWidget {
   State<DesktopWindowControls> createState() => _DesktopWindowControlsState();
 }
 
-class _DesktopWindowControlsState extends State<DesktopWindowControls> {
+class _DesktopWindowControlsState extends State<DesktopWindowControls>
+    with WindowListener {
   bool _isMaximized = false;
-  ListenerId? _listenerId;
-
-  Window? get _currentWindow {
-    try {
-      final cur = WindowManager.instance.getCurrent();
-      if (cur != null) return cur;
-      final all = WindowManager.instance.getAll();
-      if (all.isNotEmpty) return all.first;
-    } catch (_) {}
-    return null;
-  }
 
   @override
   void initState() {
     super.initState();
     if (DesktopWindowControls.isSupported) {
-      _initWindow();
+      windowManager.addListener(this);
+      _syncMaximizedState();
     }
   }
 
-  void _initWindow() {
+  Future<void> _syncMaximizedState() async {
     try {
-      final win = _currentWindow;
-      if (win != null) {
-        _isMaximized = win.isMaximized;
+      final max = await windowManager.isMaximized();
+      if (mounted && _isMaximized != max) {
+        setState(() => _isMaximized = max);
       }
-      _listenerId = WindowManager.instance.addListener((event) {
-        switch (event) {
-          case WindowMaximizedEvent():
-          case WindowRestoredEvent():
-          case WindowResizedEvent():
-            final max = _currentWindow?.isMaximized ?? false;
-            if (mounted && _isMaximized != max) {
-              setState(() => _isMaximized = max);
-            }
-          default:
-            break;
-        }
-      });
     } catch (_) {}
   }
 
   @override
+  void onWindowMaximize() {
+    if (mounted) setState(() => _isMaximized = true);
+  }
+
+  @override
+  void onWindowUnmaximize() {
+    if (mounted) setState(() => _isMaximized = false);
+  }
+
+  @override
+  void onWindowResize() {
+    _syncMaximizedState();
+  }
+
+  @override
   void dispose() {
-    if (_listenerId != null) {
-      try {
-        WindowManager.instance.removeListener(_listenerId!);
-      } catch (_) {}
+    if (DesktopWindowControls.isSupported) {
+      windowManager.removeListener(this);
     }
     super.dispose();
   }
 
-  void _minimize() {
+  Future<void> _minimize() async {
     try {
-      final win = _currentWindow;
-      win?.minimize();
+      await windowManager.minimize();
     } catch (_) {}
   }
 
-  void _close() {
-    final win = _currentWindow;
+  Future<void> _close() async {
     try {
-      final closed = win?.close() ?? false;
-      if (!closed) {
-        exit(0);
-      }
+      await windowManager.close();
     } catch (_) {
       exit(0);
     }
   }
 
-  void _toggleMaximize() {
-    final win = _currentWindow;
-    if (win == null) return;
-    if (win.isMaximized) {
-      win.unmaximize();
-      if (mounted) setState(() => _isMaximized = false);
-    } else {
-      win.maximize();
-      if (mounted) setState(() => _isMaximized = true);
-    }
+  Future<void> _toggleMaximize() async {
+    try {
+      if (await windowManager.isMaximized()) {
+        await windowManager.unmaximize();
+        if (mounted) setState(() => _isMaximized = false);
+      } else {
+        await windowManager.maximize();
+        if (mounted) setState(() => _isMaximized = true);
+      }
+    } catch (_) {}
   }
 
   @override
@@ -120,13 +106,12 @@ class _DesktopWindowControlsState extends State<DesktopWindowControls> {
             onTap: _minimize,
           ),
           const SizedBox(width: 2),
-          MaximizeButtonArea(
-            window: _currentWindow,
-            child: _WindowControlButton(
-              icon: _isMaximized ? Icons.crop_16_9_rounded : Icons.crop_square_rounded,
-              height: widget.height,
-              onTap: _toggleMaximize,
-            ),
+          _WindowControlButton(
+            icon: _isMaximized
+                ? Icons.crop_16_9_rounded
+                : Icons.crop_square_rounded,
+            height: widget.height,
+            onTap: _toggleMaximize,
           ),
           const SizedBox(width: 2),
           _WindowControlButton(

@@ -91,6 +91,7 @@
     "adjust_latency_up": "Increase (+50ms)",
     "adjust_latency_down": "Decrease (-50ms)",
     "replay_from_start": "Replay from start",
+    "replay_last_3s": "Last 3s",
     "no_waveform_data": "No waveform data available",
     "zoom_in": "Zoom In Waveform",
     "zoom_out": "Zoom Out Waveform",

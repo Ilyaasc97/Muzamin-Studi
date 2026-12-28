@@ -91,6 +91,7 @@
     "adjust_latency_up": "زيادة (+50ms)",
     "adjust_latency_down": "تقليل (-50ms)",
     "replay_from_start": "استمع من البداية",
+    "replay_last_3s": "آخر 3 ثوانٍ",
     "no_waveform_data": "لا توجد بيانات موجة",
     "zoom_in": "تكبير الموجة",
     "zoom_out": "تصغير الموجة",

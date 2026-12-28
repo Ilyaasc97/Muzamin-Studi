@@ -462,6 +462,15 @@ class _StudioControlsBar extends StatelessWidget {
           icon: Icon(Icons.auto_awesome_rounded, size: 18, color: scheme.primary),
         ),
 
+        OutlinedButton.icon(
+          onPressed: session.hasSource ? () => session.replayLastSeconds(3) : null,
+          icon: const Icon(Icons.history_rounded, size: 16),
+          label: Text('player.replay_last_3s'.tr(), style: const TextStyle(fontSize: 12)),
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          ),
+        ),
+
         if (session.hasPendingStart)
           OutlinedButton.icon(
             onPressed: () => session.replayPendingStart(),

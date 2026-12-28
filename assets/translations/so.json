@@ -91,6 +91,7 @@
     "adjust_latency_up": "Kordhi (+50ms)",
     "adjust_latency_down": "Dhim (-50ms)",
     "replay_from_start": "Ka bilow bilawga",
+    "replay_last_3s": "3s ee u dambeysay",
     "no_waveform_data": "Ma jirto xogta mowjadda",
     "zoom_in": "Weynee Mowjadda",
     "zoom_out": "Yaree Mowjadda",

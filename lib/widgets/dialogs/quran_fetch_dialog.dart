@@ -6,6 +6,7 @@ import 'package:easy_localization/easy_localization.dart';
 import '../../controllers/timing_session.dart';
 import '../../models/segment_type.dart';
 import '../../services/quran_api_service.dart';
+import '../../services/quran_filename_parser.dart';
 import '../../services/quran_font_service.dart';
 
 class QuranFetchDialog extends StatefulWidget {
@@ -39,12 +40,27 @@ class _QuranFetchDialogState extends State<QuranFetchDialog> with SingleTickerPr
   @override
   void initState() {
     super.initState();
-    _fromSurah = QuranApiService.getSurahByNumber(_lastFromSurahNumber) ?? QuranApiService.surahs[0];
-    _toSurah = QuranApiService.getSurahByNumber(_lastToSurahNumber) ?? QuranApiService.surahs[0];
+    final parsed = QuranFilenameParser.parse(widget.session.sourceFileName);
+    _fromSurah = parsed?.surah ??
+        QuranApiService.getSurahByNumber(_lastFromSurahNumber) ??
+        QuranApiService.surahs[0];
+    _toSurah = parsed?.surah ??
+        QuranApiService.getSurahByNumber(_lastToSurahNumber) ??
+        QuranApiService.surahs[0];
     _tabController = TabController(length: 2, vsync: this);
-    _fromVerseController = TextEditingController(text: '1');
-    _toVerseController = TextEditingController(text: '${_toSurah.totalVerses}');
+    _fromVerseController = TextEditingController(
+      text: '${parsed?.fromVerse ?? 1}',
+    );
+    _toVerseController = TextEditingController(
+      text: '${parsed?.toVerse ?? _toSurah.totalVerses}',
+    );
     _pageController = TextEditingController(text: '${widget.session.activePage ?? 1}');
+
+    if (parsed != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _fetchByRange();
+      });
+    }
   }
 
   @override

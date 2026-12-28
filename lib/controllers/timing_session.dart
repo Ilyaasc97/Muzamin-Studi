@@ -514,6 +514,23 @@ class TimingSession extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// إعادة تشغيل آخر [seconds] ثوانٍ قبل الموضع الحالي للتأكد من التوقيت
+  Future<void> replayLastSeconds([int seconds = 3]) async {
+    if (_sourceFilePath == null) return;
+    _previewSubscription?.cancel();
+    _previewSubscription = null;
+    _previewingEntryId = null;
+    final int targetMs = math.max(
+      0,
+      player.position.inMilliseconds - (seconds * 1000),
+    );
+    await player.seek(Duration(milliseconds: targetMs));
+    if (!player.playing) {
+      await player.play();
+    }
+    notifyListeners();
+  }
+
   Future<void> cancelPendingStart() async {
     if (_pendingStartMs == null) return;
     _pendingStartMs = null;

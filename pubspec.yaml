@@ -4,7 +4,7 @@ publish_to: "none"
 version: 1.0.4+5
 
 environment:
-  sdk: ">=3.5.0 <4.0.0"
+  sdk: ">=3.14.0 <4.0.0"
 
 dependencies:
   flutter:
@@ -19,7 +19,7 @@ dependencies:
   shared_preferences: ^2.3.0 # الحفظ التلقائي للبيانات
   easy_localization: ^3.0.7 # دعم اللغات المتعددة
   window_manager: ^0.6.0 # إدارة النافذة وشريط العنوان لسطح المكتب
-  nativeapi_flutter: ^0.5.8 # ميزات متقدمة لسطح المكتب (السحب والإفلات DropRegion)
+  nativeapi_flutter: ^0.6.4 # ميزات متقدمة لسطح المكتب (السحب والإفلات DropRegion)
 
 dev_dependencies:
   flutter_test:

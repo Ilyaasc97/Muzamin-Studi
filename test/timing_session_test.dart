@@ -319,5 +319,59 @@ void main() {
       localSession.dispose();
       expect(notifyCount, 0);
     });
+
+    test('copyWith يدعم مسح page و label إلى null', () {
+      const entry = TimingEntry(
+        id: 1,
+        verseNumber: 1,
+        startMs: 100,
+        endMs: 500,
+        page: 54,
+        label: 'عنوان',
+      );
+      final cleared = entry.copyWith(clearPage: true, clearLabel: true);
+      expect(cleared.page, isNull);
+      expect(cleared.label, isNull);
+    });
+
+    test('undoLast يتراجع عن الحذف والتعديل وحذف الكل ويكتشف التداخل الزمني',
+        () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'session_backup',
+        jsonEncode({
+          'entries': [
+            const TimingEntry(id: 0, verseNumber: 1, startMs: 100, endMs: 600)
+                .toJson(),
+            const TimingEntry(id: 1, verseNumber: 2, startMs: 500, endMs: 900)
+                .toJson(),
+          ],
+          'nextVerse': 3,
+          'idCounter': 2,
+        }),
+      );
+      await session.restoreSessionFromBackup(reloadAudio: false);
+      expect(session.hasOverlaps, isTrue);
+      expect(session.overlappingEntryIds, containsAll([0, 1]));
+
+      // تعديل لإزالة التداخل ثم التراجع
+      session.updateEntry(
+        session.entries[1].copyWith(startMs: 700, endMs: 900),
+      );
+      expect(session.hasOverlaps, isFalse);
+
+      // حذف الكل ثم التراجع يستعيد المقاطع
+      session.clearAll();
+      expect(session.entries, isEmpty);
+      session.undoLast();
+      expect(session.entries.length, 2);
+      expect(session.hasOverlaps, isFalse);
+
+      // حذف مقطع ثم التراجع
+      session.deleteEntry(0);
+      expect(session.entries.length, 1);
+      session.undoLast();
+      expect(session.entries.length, 2);
+    });
   });
 }

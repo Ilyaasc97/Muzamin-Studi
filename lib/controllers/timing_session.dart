@@ -47,14 +47,27 @@ class TimingSession extends ChangeNotifier {
     2.0
   ];
 
+  static const List<String> supportedAudioExtensions = <String>[
+    'mp3',
+    'm4a',
+    'aac',
+    'wav',
+    'ogg',
+    'opus',
+    'flac',
+    'wma',
+  ];
+
   static const List<XTypeGroup> audioTypeGroups = <XTypeGroup>[
     XTypeGroup(
       label: 'ملفات صوتية',
-      extensions: <String>['mp3', 'm4a', 'aac', 'wav', 'ogg', 'opus'],
+      extensions: supportedAudioExtensions,
     ),
   ];
 
   final List<TimingEntry> _entries = <TimingEntry>[];
+  final List<_SessionSnapshot> _undoStack = <_SessionSnapshot>[];
+  static const int _maxUndoHistory = 30;
   final List<PreloadedScriptItem> _preloadedScript = <PreloadedScriptItem>[];
   int _scriptIndex = 0;
 
@@ -84,6 +97,34 @@ class TimingSession extends ChangeNotifier {
   String? _importedAudioUrl;
 
   List<TimingEntry> get entries => List<TimingEntry>.unmodifiable(_entries);
+  bool get canUndo => _undoStack.isNotEmpty || _entries.isNotEmpty;
+
+  /// معرفات المقاطع المتداخلة زمنياً أو غير الصالحة
+  Set<int> get overlappingEntryIds {
+    if (_entries.isEmpty) return const <int>{};
+    final sorted = List<TimingEntry>.from(_entries)
+      ..sort((a, b) {
+        final cmp = a.startMs.compareTo(b.startMs);
+        return cmp != 0 ? cmp : a.endMs.compareTo(b.endMs);
+      });
+    final ids = <int>{};
+    for (int i = 0; i < sorted.length; i++) {
+      final curr = sorted[i];
+      if (!curr.isValid) {
+        ids.add(curr.id);
+      }
+      if (i > 0) {
+        final prev = sorted[i - 1];
+        if (curr.startMs < prev.endMs) {
+          ids.add(prev.id);
+          ids.add(curr.id);
+        }
+      }
+    }
+    return ids;
+  }
+
+  bool get hasOverlaps => overlappingEntryIds.isNotEmpty;
   List<String> get preloadedScript =>
       List<String>.unmodifiable(_preloadedScript.map((e) => e.text));
   int get scriptIndex => _scriptIndex;
@@ -485,6 +526,7 @@ class TimingSession extends ChangeNotifier {
       final int start = _pendingStartMs!;
       final int end = math.max(adjustedMs, start + 1);
 
+      _pushUndoSnapshot();
       _entries.add(_buildEntry(start, end));
       _pendingStartMs = null;
       _scheduleSaveToBackup();
@@ -548,17 +590,51 @@ class TimingSession extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _pushUndoSnapshot() {
+    _undoStack.add(
+      _SessionSnapshot(
+        entries: List<TimingEntry>.from(_entries),
+        nextVerse: _nextVerse,
+        scriptIndex: _scriptIndex,
+        activePage: _activePage,
+      ),
+    );
+    if (_undoStack.length > _maxUndoHistory) {
+      _undoStack.removeAt(0);
+    }
+  }
+
+  void _sortEntriesByTime() {
+    _entries.sort((a, b) {
+      final cmp = a.startMs.compareTo(b.startMs);
+      return cmp != 0 ? cmp : a.endMs.compareTo(b.endMs);
+    });
+  }
+
+  void sortEntriesByTime() {
+    if (_entries.length < 2) return;
+    _pushUndoSnapshot();
+    _sortEntriesByTime();
+    _scheduleSaveToBackup();
+    notifyListeners();
+  }
+
   void updateEntry(TimingEntry updated) {
     final index = _entries.indexWhere((e) => e.id == updated.id);
     if (index != -1) {
+      _pushUndoSnapshot();
       _entries[index] = updated;
+      _sortEntriesByTime();
       _scheduleSaveToBackup();
       notifyListeners();
     }
   }
 
   void deleteEntry(int id) {
-    _entries.removeWhere((TimingEntry e) => e.id == id);
+    final index = _entries.indexWhere((TimingEntry e) => e.id == id);
+    if (index == -1) return;
+    _pushUndoSnapshot();
+    _entries.removeAt(index);
     _renumberFromListOrder();
     if (_entries.isEmpty) {
       unawaited(clearBackup());
@@ -583,6 +659,7 @@ class TimingSession extends ChangeNotifier {
 
     if (splitPoints.isEmpty) return 0;
 
+    _pushUndoSnapshot();
     final allPoints = [0, ...splitPoints, dur.inMilliseconds];
     int countCreated = 0;
 
@@ -596,13 +673,35 @@ class TimingSession extends ChangeNotifier {
     }
 
     if (countCreated > 0) {
+      _sortEntriesByTime();
       _scheduleSaveToBackup();
+    } else {
+      _undoStack.removeLast();
     }
     notifyListeners();
     return countCreated;
   }
 
   void undoLast() {
+    if (_undoStack.isNotEmpty) {
+      final snapshot = _undoStack.removeLast();
+      _entries
+        ..clear()
+        ..addAll(snapshot.entries);
+      _nextVerse = snapshot.nextVerse;
+      _scriptIndex = snapshot.scriptIndex.clamp(0, _preloadedScript.length);
+      if (snapshot.activePage != null) {
+        _activePage = snapshot.activePage;
+      }
+      _syncCurrentScriptState();
+      if (_entries.isEmpty) {
+        unawaited(clearBackup());
+      } else {
+        _scheduleSaveToBackup();
+      }
+      notifyListeners();
+      return;
+    }
     if (_entries.isEmpty) return;
     _entries.removeLast();
     if (_preloadedScript.isNotEmpty && _scriptIndex > 0) {
@@ -621,6 +720,9 @@ class TimingSession extends ChangeNotifier {
 
   void clearAll() {
     _debounceSaveTimer?.cancel();
+    if (_entries.isNotEmpty) {
+      _pushUndoSnapshot();
+    }
     _resetEntries();
     unawaited(clearBackup());
     notifyListeners();
@@ -731,10 +833,14 @@ class TimingSession extends ChangeNotifier {
     }
 
     final result = outcome.data!;
+    if (_entries.isNotEmpty) {
+      _pushUndoSnapshot();
+    }
     _importedLessonId = result.lessonId;
     _importedAudioUrl = result.audioUrl;
     _entries.clear();
     _entries.addAll(result.entries);
+    _sortEntriesByTime();
     _idCounter = result.maxId + 1;
     _nextVerse = _entries.length + 1;
     _lastError = null;
@@ -781,4 +887,18 @@ class TimingSession extends ChangeNotifier {
     player.dispose();
     super.dispose();
   }
+}
+
+class _SessionSnapshot {
+  const _SessionSnapshot({
+    required this.entries,
+    required this.nextVerse,
+    required this.scriptIndex,
+    required this.activePage,
+  });
+
+  final List<TimingEntry> entries;
+  final int nextVerse;
+  final int scriptIndex;
+  final int? activePage;
 }

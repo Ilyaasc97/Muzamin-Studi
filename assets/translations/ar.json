@@ -110,6 +110,7 @@
     "file_not_found": "الملف غير موجود: {path}"
   },
   "entries": {
+    "overlap_warning": "يوجد تداخل زمني أو مدة غير صالحة في {count} مقطع",
     "recorded_timestamps": "التوقيتات المسجلة",
     "no_timestamps": "لا توجد توقيتات بعد",
     "duration": "المدة",

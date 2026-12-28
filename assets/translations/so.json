@@ -111,6 +111,7 @@
     "unsupported_file": "Nooca faylka lama taageero. Fadlan soo tuur fayl cod ah ama faylka JSON"
   },
   "entries": {
+    "overlap_warning": "{count} qaybood ayaa isku dhacsan ama waqti khaldan leh",
     "recorded_timestamps": "Waqtiyada la Duubay",
     "no_timestamps": "Wali wax waqtiyo ah ma jiraan",
     "duration": "Muddada",

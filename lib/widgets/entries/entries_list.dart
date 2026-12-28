@@ -55,6 +55,50 @@ class _EntriesListState extends State<EntriesList> {
         return Column(
           children: <Widget>[
             PendingBanner(session: widget.session),
+            if (widget.session.hasOverlaps)
+              Container(
+                margin: const EdgeInsets.fromLTRB(14, 4, 14, 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .errorContainer
+                      .withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .error
+                        .withValues(alpha: 0.45),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      size: 16,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'entries.overlap_warning'.tr(
+                          namedArgs: {
+                            'count': widget.session.overlappingEntryIds.length
+                                .toString(),
+                          },
+                        ),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).colorScheme.onErrorContainer,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             if (allEntries.isNotEmpty) _buildFilterBar(allEntries),
             Expanded(
               child: displayedEntries.isEmpty

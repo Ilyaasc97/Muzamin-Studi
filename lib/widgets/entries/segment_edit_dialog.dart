@@ -163,13 +163,16 @@ class _SegmentEditDialogState extends State<SegmentEditDialog> {
             final updated = widget.entry.copyWith(
               verseNumber: parsedNum,
               page: parsedPage,
+              clearPage: parsedPage == null,
               type: _selectedType,
               label: _labelController.text.trim().isEmpty
                   ? null
                   : _labelController.text.trim(),
+              clearLabel: _labelController.text.trim().isEmpty,
               textArabic: _arabicTextController.text.trim().isEmpty
                   ? null
                   : _arabicTextController.text.trim(),
+              clearTextArabic: _arabicTextController.text.trim().isEmpty,
             );
             Navigator.pop(context, updated);
           },

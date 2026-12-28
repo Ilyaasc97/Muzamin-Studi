@@ -70,8 +70,11 @@ class TimingEntry {
     int? endMs,
     SegmentType? type,
     int? page,
+    bool clearPage = false,
     String? label,
+    bool clearLabel = false,
     String? textArabic,
+    bool clearTextArabic = false,
   }) {
     return TimingEntry(
       id: id ?? this.id,
@@ -79,9 +82,9 @@ class TimingEntry {
       startMs: startMs ?? this.startMs,
       endMs: endMs ?? this.endMs,
       type: type ?? this.type,
-      page: page ?? this.page,
-      label: label ?? this.label,
-      textArabic: textArabic ?? this.textArabic,
+      page: clearPage ? null : (page ?? this.page),
+      label: clearLabel ? null : (label ?? this.label),
+      textArabic: clearTextArabic ? null : (textArabic ?? this.textArabic),
     );
   }
 

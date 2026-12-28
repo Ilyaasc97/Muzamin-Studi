@@ -19,20 +19,9 @@ Future<void> handleHomeDroppedFiles({
 }) async {
   if (paths.isEmpty) return;
   final path = paths.first;
-  final ext = p.extension(path).toLowerCase();
+  final ext = p.extension(path).toLowerCase().replaceFirst('.', '');
 
-  const audioExts = {
-    '.mp3',
-    '.wav',
-    '.m4a',
-    '.aac',
-    '.flac',
-    '.ogg',
-    '.opus',
-    '.wma',
-  };
-
-  if (audioExts.contains(ext)) {
+  if (TimingSession.supportedAudioExtensions.contains(ext)) {
     final preserve = await confirmPreserveEntriesIfNeeded(context, session);
     if (preserve == null || !isMounted()) return;
     final lessonId = await session.loadLocalFile(path, preserveEntries: preserve);

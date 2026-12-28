@@ -110,6 +110,7 @@
     "file_not_found": "File not found: {path}"
   },
   "entries": {
+    "overlap_warning": "{count} segments have overlapping or invalid timings",
     "recorded_timestamps": "Recorded Timestamps",
     "no_timestamps": "No timestamps yet",
     "duration": "Duration",

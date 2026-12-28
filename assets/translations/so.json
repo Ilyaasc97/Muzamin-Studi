@@ -20,6 +20,11 @@
     "none_detected": "Lama helin hakashooyin cad oo lagu kala qaybiyo"
   },
   "quran": {
+    "fetch_verses_error": "Way ku guuldareysatay soo qaadista aayadaha: {error}",
+    "invalid_page_range": "Lambarka bogga waa inuu u dhexeeyaa 1 ilaa 604",
+    "fetch_page_error": "Way ku guuldareysatay soo qaadista bogga Musxafka: {error}",
+    "search_surah_hint": "Raadi suurad (magac ama lambar)...",
+    "no_matching_surah": "Suurad u dhiganta lama helin",
     "auto_fetch_title": "Ka soo qaado Aayadaha Qur'aanka (Farta Cusmaaniga)",
     "auto_fetch_subtitle": "Si toos ah u soo deji qoraalka aayadaha iyo bogagga Musxafka",
     "tab_by_surah": "Suuradda iyo Tirada Aayadaha",
@@ -67,6 +72,7 @@
     "manifest": "Diiwaanka Mashruuca Guud (.json)"
   },
   "file": {
+    "audio_files_filter": "Faylasha Codka",
     "open_audio": "Fur faylka hadda",
     "no_file_selected": "Faylka hadda ayaa ayan la doortay",
     "select_file_first": "Fadlan marka hore dooro faylka codka",
@@ -163,6 +169,7 @@
     "keep_segments": "Hayso Qaybaha"
   },
   "settings": {
+    "theme_toggle": "Beddel Muuqaalka (Madow / Iftiin)",
     "title": "Soojitooyin",
     "appearance": "Muuqaalka",
     "theme_light": "Iftiin",

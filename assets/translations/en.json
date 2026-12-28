@@ -20,6 +20,11 @@
     "none_detected": "No distinct pauses detected with current settings"
   },
   "quran": {
+    "fetch_verses_error": "Failed to fetch verses: {error}",
+    "invalid_page_range": "Page number must be between 1 and 604",
+    "fetch_page_error": "Failed to fetch Mushaf page: {error}",
+    "search_surah_hint": "Search surah (name or number)...",
+    "no_matching_surah": "No matching surah found",
     "auto_fetch_title": "Fetch Quranic Verses (Uthmani Script)",
     "auto_fetch_subtitle": "Accurately download verse texts with page numbers and load directly to studio",
     "tab_by_surah": "By Surah & Verse Range",
@@ -67,6 +72,7 @@
     "manifest": "Unified Project Manifest (.json)"
   },
   "file": {
+    "audio_files_filter": "Audio Files",
     "open_audio": "Open audio file",
     "no_file_selected": "No audio file selected",
     "select_file_first": "Select an audio file first to start recording",
@@ -107,7 +113,8 @@
     "load_failed": "Failed to load file",
     "download_cancelled": "Download cancelled",
     "timeout": "Connection timed out",
-    "file_not_found": "File not found: {path}"
+    "file_not_found": "File not found: {path}",
+    "unsupported_file": "Unsupported file format. Please drop an audio file or JSON file"
   },
   "entries": {
     "overlap_warning": "{count} segments have overlapping or invalid timings",
@@ -162,6 +169,7 @@
     "keep_segments": "Keep Segments"
   },
   "settings": {
+    "theme_toggle": "Toggle Theme (Dark / Light)",
     "title": "Settings",
     "appearance": "Appearance",
     "theme_light": "Light",

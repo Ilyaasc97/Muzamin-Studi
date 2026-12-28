@@ -143,7 +143,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
 
         // زر التبديل السريع بين الوضعين النهاري والليلي
         IconButton.filledTonal(
-          tooltip: 'تبديل الوضع (Dark / Light)',
+          tooltip: 'settings.theme_toggle'.tr(),
           style: IconButton.styleFrom(
             backgroundColor: scheme.surfaceContainerHigh.withValues(alpha: 0.6),
             shape:

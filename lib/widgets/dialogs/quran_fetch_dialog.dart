@@ -101,7 +101,7 @@ class _QuranFetchDialogState extends State<QuranFetchDialog> with SingleTickerPr
       });
     } catch (e) {
       setState(() {
-        _error = 'تعذر جلب الآيات: $e';
+        _error = 'quran.fetch_verses_error'.tr(namedArgs: {'error': '$e'});
         _loading = false;
       });
     }
@@ -110,7 +110,7 @@ class _QuranFetchDialogState extends State<QuranFetchDialog> with SingleTickerPr
   Future<void> _fetchByPage() async {
     final page = int.tryParse(_pageController.text.trim()) ?? 1;
     if (page < 1 || page > 604) {
-      setState(() => _error = 'رقم الصفحة يجب أن يكون بين 1 و 604');
+      setState(() => _error = 'quran.invalid_page_range'.tr());
       return;
     }
 
@@ -128,7 +128,7 @@ class _QuranFetchDialogState extends State<QuranFetchDialog> with SingleTickerPr
       });
     } catch (e) {
       setState(() {
-        _error = 'تعذر جلب صفحة المصحف: $e';
+        _error = 'quran.fetch_page_error'.tr(namedArgs: {'error': '$e'});
         _loading = false;
       });
     }
@@ -599,7 +599,7 @@ class _SurahSearchFieldState extends State<_SurahSearchField> {
                   focusNode: _searchFocusNode,
                   style: const TextStyle(fontSize: 12.5),
                   decoration: InputDecoration(
-                    hintText: 'ابحث عن سورة (اسم أو رقم)...',
+                    hintText: 'quran.search_surah_hint'.tr(),
                     hintStyle: TextStyle(
                         fontSize: 11.5, color: scheme.onSurfaceVariant),
                     prefixIcon: const Icon(Icons.search_rounded, size: 18),
@@ -634,7 +634,7 @@ class _SurahSearchFieldState extends State<_SurahSearchField> {
                 child: _filteredSurahs.isEmpty
                     ? Center(
                         child: Text(
-                          'لا توجد سورة مطابقة',
+                          'quran.no_matching_surah'.tr(),
                           style: TextStyle(
                               fontSize: 12, color: scheme.onSurfaceVariant),
                         ),

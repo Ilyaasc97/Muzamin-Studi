@@ -20,6 +20,11 @@
     "none_detected": "لم يتم العثور على سكتات واضحة بالإعدادات الحالية"
   },
   "quran": {
+    "fetch_verses_error": "تعذر جلب الآيات: {error}",
+    "invalid_page_range": "رقم الصفحة يجب أن يكون بين 1 و 604",
+    "fetch_page_error": "تعذر جلب صفحة المصحف: {error}",
+    "search_surah_hint": "ابحث عن سورة (اسم أو رقم)...",
+    "no_matching_surah": "لا توجد سورة مطابقة",
     "auto_fetch_title": "جلب الآيات القرآنية بالرسم العثماني",
     "auto_fetch_subtitle": "تحميل نصوص الآيات بدقة مع أرقام الصفحات وتلقيمها فوراً للاستوديو",
     "tab_by_surah": "حسب السورة ونطاق الآيات",
@@ -67,6 +72,7 @@
     "manifest": "فهرس المشروع الشامل / Manifest (.json)"
   },
   "file": {
+    "audio_files_filter": "ملفات صوتية",
     "open_audio": "فتح ملف صوتي",
     "no_file_selected": "لم يتم اختيار ملف صوتي",
     "select_file_first": "اختر ملفاً صوتياً أولاً لتفعيل التسجيل",
@@ -107,7 +113,8 @@
     "load_failed": "فشل في تحميل الملف",
     "download_cancelled": "تم إلغاء التحميل",
     "timeout": "انتهت مهلة الاتصال بالخادم",
-    "file_not_found": "الملف غير موجود: {path}"
+    "file_not_found": "الملف غير موجود: {path}",
+    "unsupported_file": "صيغة الملف غير مدعومة. يرجى اختيار ملف صوتي أو ملف JSON"
   },
   "entries": {
     "overlap_warning": "يوجد تداخل زمني أو مدة غير صالحة في {count} مقطع",
@@ -162,6 +169,7 @@
     "keep_segments": "الاحتفاظ بالمقاطع"
   },
   "settings": {
+    "theme_toggle": "تبديل المظهر (داكن / فاتح)",
     "title": "الإعدادات",
     "appearance": "المظهر",
     "theme_light": "فاتح",

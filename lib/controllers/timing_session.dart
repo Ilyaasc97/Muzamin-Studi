@@ -270,7 +270,12 @@ class TimingSession extends ChangeNotifier {
     try {
       final initialDir = SettingsService.instance.effectiveAudioDir;
       final XFile? file = await openFile(
-        acceptedTypeGroups: audioTypeGroups,
+        acceptedTypeGroups: <XTypeGroup>[
+          XTypeGroup(
+            label: 'file.audio_files_filter'.tr(),
+            extensions: supportedAudioExtensions,
+          ),
+        ],
         initialDirectory: initialDir,
       );
       if (file == null) return null;

@@ -156,7 +156,10 @@
     "restore_session_desc": "Waxaa la helay cashar hore oo faylka \"{file}\" ah oo leh {count} qaybood. Ma rabtaa inaad sii wadato?",
     "resume_session": "Sii wad Casharka",
     "start_fresh": "Bilow Cusub",
-    "session_resumed_success": "Casharkii hore waa la soo celiyay iyadoo leh {count} qaybood"
+    "session_resumed_success": "Casharkii hore waa la soo celiyay iyadoo leh {count} qaybood",
+    "existing_entries_title": "Qaybo Hore Ayaa Jira",
+    "existing_entries_desc": "Casharkan hadda jira wuxuu leeyahay {count} qaybood. Ma rabtaa inaad ku hayso codka cusub mise inaad mid cusub bilowdo?",
+    "keep_segments": "Hayso Qaybaha"
   },
   "settings": {
     "title": "Soojitooyin",

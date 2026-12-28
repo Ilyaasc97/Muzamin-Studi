@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 
 import '../../controllers/timing_session.dart';
 import '../../services/settings_service.dart';
+import '../common/preserve_entries_dialog.dart';
 import '../dialogs/preload_script_dialog.dart';
 import '../dialogs/quran_fetch_dialog.dart';
 
@@ -26,7 +27,9 @@ class SessionMetadataCard extends StatefulWidget {
 
 class _SessionMetadataCardState extends State<SessionMetadataCard> {
   Future<void> _pickAudioFile() async {
-    final lessonId = await widget.session.pickAndLoadAudio();
+    final preserve = await confirmPreserveEntriesIfNeeded(context, widget.session);
+    if (preserve == null || !mounted) return;
+    final lessonId = await widget.session.pickAndLoadAudio(preserveEntries: preserve);
     if (!mounted) return;
     if (lessonId != null && lessonId.isNotEmpty) {
       widget.lessonIdController.text = lessonId;
@@ -127,7 +130,12 @@ class _SessionMetadataCardState extends State<SessionMetadataCard> {
               if (url.isNotEmpty) {
                 widget.audioUrlController.text = url;
                 Navigator.pop(ctx);
-                final lessonId = await widget.session.loadRemoteUrl(url);
+                final preserve = await confirmPreserveEntriesIfNeeded(context, widget.session);
+                if (preserve == null || !mounted) return;
+                final lessonId = await widget.session.loadRemoteUrl(
+                  url,
+                  preserveEntries: preserve,
+                );
                 if (!mounted) return;
                 if (lessonId != null && lessonId.isNotEmpty) {
                   widget.lessonIdController.text = lessonId;

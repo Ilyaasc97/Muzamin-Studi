@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tafsir_timing_tool/controllers/timing_session.dart';
@@ -256,6 +258,66 @@ void main() {
       await session.clearBackup();
       final backup = await TimingSession.checkPreviousBackup();
       expect(backup, null);
+    });
+
+    test('clearAll يحذف النسخة الاحتياطية حتى لا تعود بعد إعادة التشغيل', () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'session_backup',
+        jsonEncode({
+          'entries': [
+            const TimingEntry(id: 0, verseNumber: 1, startMs: 100, endMs: 500)
+                .toJson(),
+          ],
+          'nextVerse': 2,
+          'idCounter': 1,
+        }),
+      );
+      expect(await TimingSession.checkPreviousBackup(), isNotNull);
+
+      session.clearAll();
+      // إعطاء مهلة قصيرة لانتهاء clearBackup غير المتزامنة
+      await Future<void>.delayed(Duration.zero);
+
+      expect(await TimingSession.checkPreviousBackup(), isNull);
+    });
+
+    test('restoreSessionFromBackup يستعيد المقاطع وpreserveEntries يحافظ عليها',
+        () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'session_backup',
+        jsonEncode({
+          'entries': [
+            const TimingEntry(id: 0, verseNumber: 1, startMs: 100, endMs: 500)
+                .toJson(),
+            const TimingEntry(id: 1, verseNumber: 2, startMs: 600, endMs: 1200)
+                .toJson(),
+          ],
+          'nextVerse': 3,
+          'idCounter': 2,
+          'sourceFilePath': 'non_existent_audio.mp3',
+        }),
+      );
+
+      await session.restoreSessionFromBackup(reloadAudio: true);
+      expect(session.entries.length, 2);
+
+      // عند تحميل ملف غير موجود مع preserveEntries: true لا تُمسح المقاطع
+      final result = await session.loadLocalFile(
+        'non_existent_audio.mp3',
+        preserveEntries: true,
+      );
+      expect(result, isNull);
+      expect(session.entries.length, 2);
+    });
+
+    test('dispose لا يطلق notifyListeners أثناء التدمير', () {
+      final localSession = TimingSession();
+      int notifyCount = 0;
+      localSession.addListener(() => notifyCount++);
+      localSession.dispose();
+      expect(notifyCount, 0);
     });
   });
 }

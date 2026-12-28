@@ -155,7 +155,10 @@
     "restore_session_desc": "An unfinished session for \"{file}\" was found with {count} recorded segments. Do you want to resume it?",
     "resume_session": "Resume Session",
     "start_fresh": "Start Fresh",
-    "session_resumed_success": "Previous session resumed with {count} segments successfully"
+    "session_resumed_success": "Previous session resumed with {count} segments successfully",
+    "existing_entries_title": "Existing Segments Found",
+    "existing_entries_desc": "The current session has {count} segments. Do you want to keep them with the new audio or start fresh?",
+    "keep_segments": "Keep Segments"
   },
   "settings": {
     "title": "Settings",

@@ -233,6 +233,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onDropped: (details) {
           if (_isDraggingFile) setState(() => _isDraggingFile = false);
           handleHomeDroppedFiles(
+            context: context,
             paths: details.filePaths,
             session: _session,
             lessonIdController: _lessonIdController,

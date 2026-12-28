@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 
 import '../../controllers/timing_session.dart';
+import '../../widgets/common/preserve_entries_dialog.dart';
 
 typedef HomeSnackCallback = void Function(String message, {bool isError});
 
 Future<void> handleHomeDroppedFiles({
+  required BuildContext context,
   required List<String> paths,
   required TimingSession session,
   required TextEditingController lessonIdController,
@@ -31,7 +33,9 @@ Future<void> handleHomeDroppedFiles({
   };
 
   if (audioExts.contains(ext)) {
-    final lessonId = await session.loadLocalFile(path);
+    final preserve = await confirmPreserveEntriesIfNeeded(context, session);
+    if (preserve == null || !isMounted()) return;
+    final lessonId = await session.loadLocalFile(path, preserveEntries: preserve);
     if (!isMounted()) return;
     if (lessonId != null && lessonId.isNotEmpty) {
       lessonIdController.text = lessonId;

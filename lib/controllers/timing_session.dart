@@ -31,6 +31,7 @@ class TimingSession extends ChangeNotifier {
   }
 
   Timer? _autoSaveTimer;
+  Timer? _debounceSaveTimer;
 
   final AudioPlayer player = AudioPlayer();
 
@@ -119,7 +120,7 @@ class TimingSession extends ChangeNotifier {
   String? get importedLessonId => _importedLessonId;
   String? get importedAudioUrl => _importedAudioUrl;
 
-  void cancelLoading() {
+  void cancelLoading({bool notify = true}) {
     _downloadService.cancel();
 
     try {
@@ -130,7 +131,9 @@ class TimingSession extends ChangeNotifier {
     _loadingLabel = null;
     _downloadProgress = null;
     _lastError = 'errors.download_cancelled'.tr();
-    notifyListeners();
+    if (notify) {
+      notifyListeners();
+    }
   }
 
   void setActiveType(SegmentType type) {
@@ -222,7 +225,7 @@ class TimingSession extends ChangeNotifier {
     }
   }
 
-  Future<String?> pickAndLoadAudio() async {
+  Future<String?> pickAndLoadAudio({bool preserveEntries = false}) async {
     try {
       final initialDir = SettingsService.instance.effectiveAudioDir;
       final XFile? file = await openFile(
@@ -230,16 +233,17 @@ class TimingSession extends ChangeNotifier {
         initialDirectory: initialDir,
       );
       if (file == null) return null;
-      final String lessonId = generateLessonIdFromPath(file.path);
-      await loadLocalFile(file.path);
-      return lessonId;
+      return await loadLocalFile(file.path, preserveEntries: preserveEntries);
     } catch (e, stack) {
       AppLogger.instance.error('خطأ في فتح الملف الصوتي', e, stack);
       return null;
     }
   }
 
-  Future<String?> loadLocalFile(String path) async {
+  Future<String?> loadLocalFile(
+    String path, {
+    bool preserveEntries = false,
+  }) async {
     final String lessonId = generateLessonIdFromPath(path);
     try {
       final dir = p.dirname(path);
@@ -247,15 +251,19 @@ class TimingSession extends ChangeNotifier {
         unawaited(SettingsService.instance.setLastAudioDir(dir));
       }
     } catch (_) {}
-    await _loadAudio(
+    final ok = await _loadAudio(
       () => player.setFilePath(path),
       label: p.basename(path),
       filePath: path,
+      preserveEntries: preserveEntries,
     );
-    return lessonId;
+    return ok ? lessonId : null;
   }
 
-  Future<String?> loadRemoteUrl(String rawUrl) async {
+  Future<String?> loadRemoteUrl(
+    String rawUrl, {
+    bool preserveEntries = false,
+  }) async {
     final String url = rawUrl.trim();
     final Uri? uri = Uri.tryParse(url);
     final bool valid =
@@ -291,13 +299,14 @@ class TimingSession extends ChangeNotifier {
         },
       );
 
-      await _loadAudio(
+      final ok = await _loadAudio(
         () => player.setFilePath(tempFile.path),
         label: label,
         filePath: tempFile.path,
+        preserveEntries: preserveEntries,
       );
 
-      return lessonId;
+      return ok ? lessonId : null;
     } catch (error, stack) {
       if (_downloadService.isCancelled) {
         _lastError = 'errors.download_cancelled'.tr();
@@ -323,10 +332,11 @@ class TimingSession extends ChangeNotifier {
         .replaceAll(RegExp(r'^_|_$'), '');
   }
 
-  Future<void> _loadAudio(
+  Future<bool> _loadAudio(
     Future<Duration?> Function() load, {
     required String label,
     String? filePath,
+    bool preserveEntries = false,
   }) async {
     _loading = true;
     _loadingLabel = label;
@@ -343,13 +353,16 @@ class TimingSession extends ChangeNotifier {
         throw Exception('Audio loading cancelled by user');
       }
       _sourceFilePath = filePath ?? label;
-      _resetEntries();
+      if (!preserveEntries) {
+        _resetEntries();
+      }
       if (filePath != null) {
         await WaveformService.instance.generateFromFile(filePath);
       } else {
         await WaveformService.instance.generateFallback();
       }
       AppLogger.instance.info('تم تحميل الملف الصوتي بنجاح: $label');
+      return true;
     } catch (error, stack) {
       if (_downloadService.isCancelled) {
         _lastError = 'errors.download_cancelled'.tr();
@@ -357,6 +370,7 @@ class TimingSession extends ChangeNotifier {
         _lastError = '${'errors.load_failed'.tr()}: $error';
       }
       AppLogger.instance.error('فشل تحميل الملف الصوتي', error, stack);
+      return false;
     } finally {
       _loading = false;
       _loadingLabel = null;
@@ -473,6 +487,7 @@ class TimingSession extends ChangeNotifier {
 
       _entries.add(_buildEntry(start, end));
       _pendingStartMs = null;
+      _scheduleSaveToBackup();
     }
     notifyListeners();
   }
@@ -537,6 +552,7 @@ class TimingSession extends ChangeNotifier {
     final index = _entries.indexWhere((e) => e.id == updated.id);
     if (index != -1) {
       _entries[index] = updated;
+      _scheduleSaveToBackup();
       notifyListeners();
     }
   }
@@ -544,6 +560,11 @@ class TimingSession extends ChangeNotifier {
   void deleteEntry(int id) {
     _entries.removeWhere((TimingEntry e) => e.id == id);
     _renumberFromListOrder();
+    if (_entries.isEmpty) {
+      unawaited(clearBackup());
+    } else {
+      _scheduleSaveToBackup();
+    }
     notifyListeners();
   }
 
@@ -574,6 +595,9 @@ class TimingSession extends ChangeNotifier {
       countCreated++;
     }
 
+    if (countCreated > 0) {
+      _scheduleSaveToBackup();
+    }
     notifyListeners();
     return countCreated;
   }
@@ -587,11 +611,18 @@ class TimingSession extends ChangeNotifier {
     } else {
       _renumberFromListOrder();
     }
+    if (_entries.isEmpty) {
+      unawaited(clearBackup());
+    } else {
+      _scheduleSaveToBackup();
+    }
     notifyListeners();
   }
 
   void clearAll() {
+    _debounceSaveTimer?.cancel();
     _resetEntries();
+    unawaited(clearBackup());
     notifyListeners();
   }
 
@@ -615,6 +646,13 @@ class TimingSession extends ChangeNotifier {
   void _initAutoSave() {
     _autoSaveTimer =
         Timer.periodic(const Duration(seconds: 30), (_) => _saveToBackup());
+  }
+
+  void _scheduleSaveToBackup() {
+    _debounceSaveTimer?.cancel();
+    _debounceSaveTimer = Timer(const Duration(seconds: 2), () {
+      _saveToBackup();
+    });
   }
 
   Future<void> _saveToBackup() async {
@@ -658,10 +696,10 @@ class TimingSession extends ChangeNotifier {
 
     if (reloadAudio && savedPath != null && savedPath.isNotEmpty) {
       if (File(savedPath).existsSync()) {
-        lessonId = await loadLocalFile(savedPath);
+        lessonId = await loadLocalFile(savedPath, preserveEntries: true);
       } else if (savedPath.startsWith('http://') ||
           savedPath.startsWith('https://')) {
-        lessonId = await loadRemoteUrl(savedPath);
+        lessonId = await loadRemoteUrl(savedPath, preserveEntries: true);
       } else {
         _sourceFilePath = savedPath;
       }
@@ -700,6 +738,7 @@ class TimingSession extends ChangeNotifier {
     _idCounter = result.maxId + 1;
     _nextVerse = _entries.length + 1;
     _lastError = null;
+    _scheduleSaveToBackup();
     AppLogger.instance.info('تم استيراد ${_entries.length} مقطع بنجاح');
     notifyListeners();
     return true;
@@ -737,7 +776,8 @@ class TimingSession extends ChangeNotifier {
   void dispose() {
     _previewSubscription?.cancel();
     _autoSaveTimer?.cancel();
-    cancelLoading();
+    _debounceSaveTimer?.cancel();
+    cancelLoading(notify: false);
     player.dispose();
     super.dispose();
   }

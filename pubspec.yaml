@@ -19,7 +19,7 @@ dependencies:
   shared_preferences: ^2.3.0 # الحفظ التلقائي للبيانات
   easy_localization: ^3.0.7 # دعم اللغات المتعددة
   window_manager: ^0.6.0 # إدارة النافذة وشريط العنوان لسطح المكتب
-  nativeapi_flutter: ^0.5.8 # ميزات متقدمة لسطح المكتب (السحب والإفلات DropRegion)
+  desktop_drop: ^0.5.0 # السحب والإفلات لملفات الصوت وJSON على سطح المكتب
 
 dev_dependencies:
   flutter_test:

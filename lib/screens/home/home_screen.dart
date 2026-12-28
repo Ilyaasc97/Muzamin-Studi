@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:nativeapi_flutter/nativeapi_flutter.dart' show DropRegion;
+import 'package:desktop_drop/desktop_drop.dart';
 
 import '../../controllers/timing_session.dart';
 import '../../services/json_export_service.dart';
@@ -223,18 +223,18 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: const HomeAppBar(),
-      body: DropRegion(
+      body: DropTarget(
         onDragEntered: (_) {
           if (!_isDraggingFile) setState(() => _isDraggingFile = true);
         },
-        onDragExited: () {
+        onDragExited: (_) {
           if (_isDraggingFile) setState(() => _isDraggingFile = false);
         },
-        onDropped: (details) {
+        onDragDone: (details) {
           if (_isDraggingFile) setState(() => _isDraggingFile = false);
           handleHomeDroppedFiles(
             context: context,
-            paths: details.filePaths,
+            paths: details.files.map((f) => f.path).toList(),
             session: _session,
             lessonIdController: _lessonIdController,
             audioUrlController: _audioUrlController,

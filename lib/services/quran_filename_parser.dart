@@ -104,13 +104,13 @@ class QuranFilenameParser {
       }
     }
 
-    // مطابقة جزئية مرنة إذا لم نجد تطابقاً تاماً
+    // مطابقة جزئية مرنة إذا لم نجد تطابقاً تاماً (تجنّب تطابق كلمات قصيرة داخل كلمات غير ذات صلة مثل tur في lecture)
     for (final m in tokenMatches) {
       final normToken = _normalizeLatin(m.group(0)!);
-      if (normToken.length < 4 || _ignoredTokens.contains(normToken)) continue;
+      if (normToken.length < 5 || _ignoredTokens.contains(normToken)) continue;
       for (final surah in QuranApiService.surahs) {
         final normSurah = _normalizeLatin(surah.nameEnglish);
-        if (normSurah.contains(normToken) || normToken.contains(normSurah)) {
+        if (normSurah.startsWith(normToken)) {
           return _SurahTextMatch(surah, m.end);
         }
       }
@@ -145,6 +145,8 @@ class QuranFilenameParser {
         .replaceAll(RegExp(r'[إأآا]'), 'ا')
         .replaceAll('ة', 'ه')
         .replaceAll('ى', 'ي')
+        .replaceAll(RegExp(r'[-_]+'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
   }
 

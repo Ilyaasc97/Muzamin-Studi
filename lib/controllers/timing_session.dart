@@ -292,6 +292,11 @@ class TimingSession extends ChangeNotifier {
     String path, {
     bool preserveEntries = false,
   }) async {
+    if (!File(path).existsSync()) {
+      _lastError = 'errors.file_not_found'.tr(namedArgs: {'path': path});
+      notifyListeners();
+      return null;
+    }
     final String lessonId = generateLessonIdFromPath(path);
     try {
       final dir = p.dirname(path);

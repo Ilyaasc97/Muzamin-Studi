@@ -8,7 +8,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'config/app_localization.dart';
-import 'screens/home_screen.dart';
+import 'screens/home/home_screen.dart';
 import 'services/audio_cache_service.dart';
 import 'services/settings_service.dart';
 

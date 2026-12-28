@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -8,30 +7,19 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path/path.dart' as p;
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_logger.dart';
 import '../models/preloaded_script_item.dart';
 import '../models/timing_entry.dart';
-import '../services/audio_cache_service.dart';
+import '../services/audio_download_service.dart';
 import '../services/quran_api_service.dart';
 import '../services/quran_font_service.dart';
+import '../services/session_backup_service.dart';
+import '../services/session_import_service.dart';
 import '../services/settings_service.dart';
 import '../services/waveform_service.dart';
 
-class SessionBackupInfo {
-  const SessionBackupInfo({
-    this.sourceFilePath,
-    required this.fileName,
-    required this.segmentCount,
-    this.savedAt,
-  });
-
-  final String? sourceFilePath;
-  final String fileName;
-  final int segmentCount;
-  final DateTime? savedAt;
-}
+export '../services/session_backup_service.dart' show SessionBackupInfo;
 
 class TimingSession extends ChangeNotifier {
   TimingSession({bool autoRestoreBackup = false}) {
@@ -82,10 +70,7 @@ class TimingSession extends ChangeNotifier {
   String? _loadingLabel;
   double? _downloadProgress;
 
-  HttpClient? _activeDownloadClient;
-  IOSink? _activeDownloadSink;
-  File? _activeDownloadFile;
-  bool _cancelRequested = false;
+  final AudioDownloadService _downloadService = AudioDownloadService();
 
   int? _previewingEntryId;
   bool _previewLoop = false;
@@ -135,23 +120,7 @@ class TimingSession extends ChangeNotifier {
   String? get importedAudioUrl => _importedAudioUrl;
 
   void cancelLoading() {
-    _cancelRequested = true;
-    try {
-      _activeDownloadClient?.close(force: true);
-    } catch (_) {}
-    _activeDownloadClient = null;
-
-    try {
-      _activeDownloadSink?.close();
-    } catch (_) {}
-    _activeDownloadSink = null;
-
-    if (_activeDownloadFile != null && _activeDownloadFile!.existsSync()) {
-      try {
-        _activeDownloadFile!.deleteSync();
-      } catch (_) {}
-    }
-    _activeDownloadFile = null;
+    _downloadService.cancel();
 
     try {
       player.stop();
@@ -301,107 +270,44 @@ class TimingSession extends ChangeNotifier {
     final String label = name.isNotEmpty ? name : 'remote_audio.mp3';
     final String lessonId = generateLessonIdFromPath(name.isEmpty ? url : name);
 
-    _cancelRequested = false;
+    _downloadService.resetCancellation();
     _loading = true;
     _loadingLabel = label;
     _downloadProgress = null;
     _lastError = null;
     notifyListeners();
 
-    File? tempFile;
     try {
-      final Directory dir = await AudioCacheService.instance.getCacheDirectory();
-      final String cacheDir = dir.path;
-
-      final String ext = p.extension(name).isNotEmpty ? p.extension(name) : '.mp3';
-      final String sanitized = name.replaceAll(RegExp(r'[^a-zA-Z0-9_\.\-]'), '_');
-      final String safeName = sanitized.isEmpty ? 'audio$ext' : sanitized;
-      final String targetPath = p.join(
-        cacheDir,
-        '${DateTime.now().millisecondsSinceEpoch}_$safeName',
-      );
-      tempFile = File(targetPath);
-      _activeDownloadFile = tempFile;
-
-      final HttpClient client = HttpClient()
-        ..connectionTimeout = const Duration(seconds: 15);
-      _activeDownloadClient = client;
-
-      final HttpClientRequest request = await client.getUrl(uri);
-      request.followRedirects = true;
-      request.maxRedirects = 5;
-
-      final HttpClientResponse response = await request.close().timeout(
-        const Duration(seconds: 20),
-        onTimeout: () {
-          throw TimeoutException('errors.timeout'.tr());
-        },
-      );
-
-      if (_cancelRequested) {
-        throw Exception('Download cancelled by user');
-      }
-
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw HttpException('HTTP ${response.statusCode}: ${response.reasonPhrase}');
-      }
-
-      final int totalBytes = response.contentLength;
-      int receivedBytes = 0;
-      final IOSink sink = tempFile.openWrite();
-      _activeDownloadSink = sink;
-
-      await for (final List<int> chunk in response) {
-        if (_cancelRequested) {
-          throw Exception('Download cancelled by user');
-        }
-        sink.add(chunk);
-        receivedBytes += chunk.length;
-        if (totalBytes > 0) {
-          final double progress = receivedBytes / totalBytes;
+      final File tempFile = await _downloadService.downloadToCache(
+        uri: uri,
+        name: name,
+        onProgress: (double progress) {
           if (_downloadProgress == null ||
               (progress - _downloadProgress!).abs() >= 0.02 ||
               progress >= 1.0) {
             _downloadProgress = progress;
             notifyListeners();
           }
-        }
-      }
-
-      await sink.flush();
-      await sink.close();
-      _activeDownloadSink = null;
-
-      if (_cancelRequested) {
-        throw Exception('Download cancelled by user');
-      }
+        },
+      );
 
       await _loadAudio(
-        () => player.setFilePath(tempFile!.path),
+        () => player.setFilePath(tempFile.path),
         label: label,
         filePath: tempFile.path,
       );
 
       return lessonId;
     } catch (error, stack) {
-      if (_cancelRequested) {
+      if (_downloadService.isCancelled) {
         _lastError = 'errors.download_cancelled'.tr();
         AppLogger.instance.info('تم إلغاء تحميل الملف بواسطة المستخدم');
       } else {
         _lastError = '${'errors.load_failed'.tr()}: $error';
         AppLogger.instance.error('فشل تحميل الملف الصوتي من الرابط', error, stack);
       }
-      if (tempFile != null && tempFile.existsSync()) {
-        try {
-          tempFile.deleteSync();
-        } catch (_) {}
-      }
       return null;
     } finally {
-      _activeDownloadClient?.close(force: true);
-      _activeDownloadClient = null;
-      _activeDownloadSink = null;
-      _activeDownloadFile = null;
       _loading = false;
       _loadingLabel = null;
       _downloadProgress = null;
@@ -433,7 +339,7 @@ class TimingSession extends ChangeNotifier {
           throw TimeoutException('errors.timeout'.tr());
         },
       );
-      if (_cancelRequested) {
+      if (_downloadService.isCancelled) {
         throw Exception('Audio loading cancelled by user');
       }
       _sourceFilePath = filePath ?? label;
@@ -445,7 +351,7 @@ class TimingSession extends ChangeNotifier {
       }
       AppLogger.instance.info('تم تحميل الملف الصوتي بنجاح: $label');
     } catch (error, stack) {
-      if (_cancelRequested) {
+      if (_downloadService.isCancelled) {
         _lastError = 'errors.download_cancelled'.tr();
       } else {
         _lastError = '${'errors.load_failed'.tr()}: $error';
@@ -712,125 +618,66 @@ class TimingSession extends ChangeNotifier {
   }
 
   Future<void> _saveToBackup() async {
-    if (_entries.isEmpty) return;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final backup = <String, dynamic>{
-        'entries': _entries.map((e) => e.toJson()).toList(),
-        'nextVerse': _nextVerse,
-        'idCounter': _idCounter,
-        'activeType': _activeType.name,
-        'activePage': _activePage,
-        'sourceFilePath': _sourceFilePath,
-        'preloadedScript': _preloadedScript.map((e) => e.toJson()).toList(),
-        'scriptIndex': _scriptIndex,
-        'savedAt': DateTime.now().toIso8601String(),
-      };
-      await prefs.setString('session_backup', jsonEncode(backup));
-    } catch (error, stack) {
-      AppLogger.instance.warn('خطأ في الحفظ التلقائي', error, stack);
-    }
+    await SessionBackupService.saveBackup(
+      entries: _entries,
+      nextVerse: _nextVerse,
+      idCounter: _idCounter,
+      activeType: _activeType,
+      activePage: _activePage,
+      sourceFilePath: _sourceFilePath,
+      preloadedScript: _preloadedScript,
+      scriptIndex: _scriptIndex,
+    );
   }
 
-  static Future<SessionBackupInfo?> checkPreviousBackup() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final backup = prefs.getString('session_backup');
-      if (backup == null) return null;
-
-      final data = jsonDecode(backup) as Map<String, dynamic>;
-      final rawEntries = data['entries'] as List?;
-      if (rawEntries == null || rawEntries.isEmpty) return null;
-
-      final sourcePath = data['sourceFilePath'] as String?;
-      final String fileName;
-      if (sourcePath != null && sourcePath.isNotEmpty) {
-        fileName = p.basename(sourcePath);
-      } else {
-        fileName = 'export.verses_ready'.tr();
-      }
-
-      DateTime? savedAt;
-      if (data['savedAt'] is String) {
-        savedAt = DateTime.tryParse(data['savedAt'] as String);
-      }
-
-      return SessionBackupInfo(
-        sourceFilePath: sourcePath,
-        fileName: fileName,
-        segmentCount: rawEntries.length,
-        savedAt: savedAt,
-      );
-    } catch (e, stack) {
-      AppLogger.instance.warn('خطأ في فحص النسخة الاحتياطية', e, stack);
-      return null;
-    }
+  static Future<SessionBackupInfo?> checkPreviousBackup() {
+    return SessionBackupService.checkPreviousBackup();
   }
 
   Future<String?> restoreSessionFromBackup({bool reloadAudio = true}) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final backup = prefs.getString('session_backup');
-      if (backup == null) return null;
+    final backupData = await SessionBackupService.loadBackupData();
+    if (backupData == null) return null;
 
-      final data = jsonDecode(backup) as Map<String, dynamic>;
-      final rawEntries = data['entries'] as List?;
-      final loadedEntries = rawEntries
-          ?.map((e) => TimingEntry.fromJson(e as Map<String, dynamic>))
-          .toList();
+    _entries.clear();
+    _entries.addAll(backupData.entries);
+    _nextVerse = backupData.nextVerse;
+    _idCounter = backupData.idCounter;
+    if (backupData.activeType != null) {
+      _activeType = backupData.activeType!;
+    }
+    _activePage = backupData.activePage;
+    if (backupData.preloadedScript != null) {
+      _preloadedScript.clear();
+      _preloadedScript.addAll(backupData.preloadedScript!);
+      _scriptIndex = backupData.scriptIndex;
+      _syncCurrentScriptState();
+    }
 
-      if (loadedEntries == null || loadedEntries.isEmpty) return null;
+    final savedPath = backupData.sourceFilePath;
+    String? lessonId;
 
-      _entries.clear();
-      _entries.addAll(loadedEntries);
-      _nextVerse = data['nextVerse'] as int? ?? loadedEntries.length + 1;
-      _idCounter = data['idCounter'] as int? ?? loadedEntries.length;
-      if (data['activeType'] != null) {
-        _activeType =
-            SegmentType.fromString(data['activeType'] as String?);
-      }
-      _activePage = data['activePage'] as int?;
-      if (data['preloadedScript'] is List) {
-        _preloadedScript.clear();
-        _preloadedScript.addAll(
-          (data['preloadedScript'] as List)
-              .map((e) => PreloadedScriptItem.fromJson(e)),
-        );
-        _scriptIndex = data['scriptIndex'] as int? ?? 0;
-        _syncCurrentScriptState();
-      }
-
-      final savedPath = data['sourceFilePath'] as String?;
-      String? lessonId;
-
-      if (reloadAudio && savedPath != null && savedPath.isNotEmpty) {
-        if (File(savedPath).existsSync()) {
-          lessonId = await loadLocalFile(savedPath);
-        } else if (savedPath.startsWith('http://') || savedPath.startsWith('https://')) {
-          lessonId = await loadRemoteUrl(savedPath);
-        } else {
-          _sourceFilePath = savedPath;
-        }
-      } else if (savedPath != null) {
+    if (reloadAudio && savedPath != null && savedPath.isNotEmpty) {
+      if (File(savedPath).existsSync()) {
+        lessonId = await loadLocalFile(savedPath);
+      } else if (savedPath.startsWith('http://') ||
+          savedPath.startsWith('https://')) {
+        lessonId = await loadRemoteUrl(savedPath);
+      } else {
         _sourceFilePath = savedPath;
       }
-
-      notifyListeners();
-      AppLogger.instance.info('تم استرجاع ${_entries.length} مقطعاً من الجلسة السابقة');
-      return lessonId ?? (savedPath != null ? generateLessonIdFromPath(savedPath) : null);
-    } catch (error, stack) {
-      AppLogger.instance.error('خطأ في استرجاع النسخة الاحتياطية', error, stack);
-      return null;
+    } else if (savedPath != null) {
+      _sourceFilePath = savedPath;
     }
+
+    notifyListeners();
+    AppLogger.instance
+        .info('تم استرجاع ${_entries.length} مقطعاً من الجلسة السابقة');
+    return lessonId ??
+        (savedPath != null ? generateLessonIdFromPath(savedPath) : null);
   }
 
-  Future<void> clearBackup() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('session_backup');
-    } catch (error, stack) {
-      AppLogger.instance.warn('خطأ في حذف النسخة الاحتياطية', error, stack);
-    }
+  Future<void> clearBackup() {
+    return SessionBackupService.clearBackup();
   }
 
   /// ═══════════════════════════════════════════════════════════════
@@ -838,47 +685,24 @@ class TimingSession extends ChangeNotifier {
   /// ═══════════════════════════════════════════════════════════════
 
   Future<bool> importFromJsonFile(String filePath) async {
-    try {
-      final file = File(filePath);
-      if (!await file.exists()) {
-        _lastError = 'errors.file_not_found'.tr(namedArgs: {'path': filePath});
-        notifyListeners();
-        return false;
-      }
-
-      final content = await file.readAsString();
-      final json = jsonDecode(content) as Map<String, dynamic>;
-
-      _importedLessonId = json['lesson_id'] as String? ?? json['lessonId'] as String?;
-      _importedAudioUrl = json['audio_url'] as String? ?? json['audioUrl'] as String?;
-
-      final rawList = (json['segments'] as List?) ?? (json['verses'] as List?);
-      if (rawList == null || rawList.isEmpty) {
-        _lastError = 'import.no_verses'.tr();
-        notifyListeners();
-        return false;
-      }
-
-      _entries.clear();
-      int maxId = 0;
-      for (final item in rawList) {
-        final entry = TimingEntry.fromJson(item as Map<String, dynamic>);
-        _entries.add(entry);
-        maxId = math.max(maxId, entry.id);
-      }
-
-      _idCounter = maxId + 1;
-      _nextVerse = _entries.length + 1;
-      _lastError = null;
-      AppLogger.instance.info('تم استيراد ${_entries.length} مقطع بنجاح');
-      notifyListeners();
-      return true;
-    } catch (error, stack) {
-      _lastError = '${'import.import_error'.tr()}: $error';
-      AppLogger.instance.error('خطأ في استيراد الملف', error, stack);
+    final outcome = await SessionImportService.importFromJsonFile(filePath);
+    if (!outcome.isSuccess) {
+      _lastError = outcome.errorMessage;
       notifyListeners();
       return false;
     }
+
+    final result = outcome.data!;
+    _importedLessonId = result.lessonId;
+    _importedAudioUrl = result.audioUrl;
+    _entries.clear();
+    _entries.addAll(result.entries);
+    _idCounter = result.maxId + 1;
+    _nextVerse = _entries.length + 1;
+    _lastError = null;
+    AppLogger.instance.info('تم استيراد ${_entries.length} مقطع بنجاح');
+    notifyListeners();
+    return true;
   }
 
   Future<String?> pickAndImportJsonFile() async {

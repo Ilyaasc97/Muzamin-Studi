@@ -102,6 +102,8 @@
     "normal_speed": "السرعة الطبيعية (1.0x)"
   },
   "recording": {
+    "continuous": "متصل",
+    "continuous_tooltip": "الوضع المتصل: عند إنهاء الآية تبدأ التالية تلقائياً بنفس اللحظة",
     "start_recording": "تحديد بداية: {type} #{count}",
     "end_recording": "تحديد نهاية: {type} #{count}",
     "pending_verse": "الآية {count} قيد التسجيل",

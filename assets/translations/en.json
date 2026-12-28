@@ -102,6 +102,8 @@
     "normal_speed": "Normal Speed (1.0x)"
   },
   "recording": {
+    "continuous": "Continuous",
+    "continuous_tooltip": "Continuous mode: ending a segment automatically starts the next one",
     "start_recording": "Mark Start: {type} #{count}",
     "end_recording": "Mark End: {type} #{count}",
     "pending_verse": "Verse {count} is recording",

@@ -373,5 +373,12 @@ void main() {
       session.undoLast();
       expect(session.entries.length, 2);
     });
+    test('toggleContinuousMode يبدل الوضع المتصل', () {
+      expect(session.continuousMode, isFalse);
+      session.toggleContinuousMode();
+      expect(session.continuousMode, isTrue);
+      session.toggleContinuousMode();
+      expect(session.continuousMode, isFalse);
+    });
   });
 }

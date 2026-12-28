@@ -81,6 +81,7 @@ class TimingSession extends ChangeNotifier {
   String? _sourceFilePath;
   String? _lastError;
   bool _loading = false;
+  bool _continuousMode = false;
   String? _loadingLabel;
   double? _downloadProgress;
 
@@ -153,6 +154,7 @@ class TimingSession extends ChangeNotifier {
   String? get sourceFilePath => _sourceFilePath;
   String? get lastError => _lastError;
   bool get loading => _loading;
+  bool get continuousMode => _continuousMode;
   String? get loadingLabel => _loadingLabel;
   double? get downloadProgress => _downloadProgress;
   bool get hasSource => _sourceFilePath != null;
@@ -537,6 +539,11 @@ class TimingSession extends ChangeNotifier {
     notifyListeners();
   }
 
+  void toggleContinuousMode() {
+    _continuousMode = !_continuousMode;
+    notifyListeners();
+  }
+
   void toggleMark() {
     if (_sourceFilePath == null) return;
     final int rawMs = player.position.inMilliseconds;
@@ -550,7 +557,7 @@ class TimingSession extends ChangeNotifier {
 
       _pushUndoSnapshot();
       _entries.add(_buildEntry(start, end));
-      _pendingStartMs = null;
+      _pendingStartMs = _continuousMode ? end : null;
       _scheduleSaveToBackup();
     }
     notifyListeners();

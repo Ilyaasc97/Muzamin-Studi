@@ -4,9 +4,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
-import '../controllers/timing_session.dart';
-import '../models/timing_entry.dart';
-import '../services/quran_font_service.dart';
+import '../../controllers/timing_session.dart';
+import '../../models/timing_entry.dart';
+import '../../services/quran_font_service.dart';
 import 'segment_edit_dialog.dart';
 
 Future<void> _handlePlayEntry(

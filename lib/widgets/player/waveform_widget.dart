@@ -4,7 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:easy_localization/easy_localization.dart';
-import '../models/timing_entry.dart';
+import '../../models/timing_entry.dart';
 
 enum WaveformEdgeType { start, end }
 

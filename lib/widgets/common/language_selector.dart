@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import '../config/app_localization.dart';
+import '../../config/app_localization.dart';
 
 class LanguageSelector extends StatelessWidget {
   const LanguageSelector({super.key});

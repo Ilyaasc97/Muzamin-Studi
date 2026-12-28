@@ -8,18 +8,18 @@ import 'package:nativeapi_flutter/nativeapi_flutter.dart'
 
 import '../controllers/timing_session.dart';
 import '../models/timing_entry.dart';
-import '../widgets/entries_list.dart';
-import '../widgets/export_bar.dart';
-import '../widgets/language_selector.dart';
-import '../widgets/player_panel.dart';
-import '../widgets/record_button.dart';
-import '../widgets/session_metadata_card.dart';
-import '../widgets/type_selector_chips.dart';
-import '../widgets/user_guide_dialog.dart';
+import '../widgets/entries/entries_list.dart';
+import '../widgets/session/export_bar.dart';
+import '../widgets/common/language_selector.dart';
+import '../widgets/player/player_panel.dart';
+import '../widgets/player/record_button.dart';
+import '../widgets/session/session_metadata_card.dart';
+import '../widgets/player/type_selector_chips.dart';
+import '../widgets/dialogs/user_guide_dialog.dart';
 import '../services/json_export_service.dart';
 import '../services/settings_service.dart';
-import '../screens/settings_screen.dart';
-import '../widgets/desktop_window_controls.dart';
+import 'settings_screen.dart';
+import '../widgets/common/desktop_window_controls.dart';
 import 'package:window_manager/window_manager.dart';
 
 class HomeScreen extends StatefulWidget {

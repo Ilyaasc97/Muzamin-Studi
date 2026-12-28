@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
-import '../controllers/timing_session.dart';
-import '../models/segment_type.dart';
+import '../../controllers/timing_session.dart';
+import '../../models/segment_type.dart';
 
 class TypeSelectorChips extends StatelessWidget {
   const TypeSelectorChips({super.key, required this.session});

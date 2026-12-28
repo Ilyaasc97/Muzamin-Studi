@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:easy_localization/easy_localization.dart';
 
-import '../controllers/timing_session.dart';
-import '../models/timing_entry.dart';
-import '../services/waveform_service.dart';
-import '../widgets/waveform_widget.dart';
+import '../../controllers/timing_session.dart';
+import '../../models/timing_entry.dart';
+import '../../services/waveform_service.dart';
+import 'waveform_widget.dart';
 
 class PlayerPanel extends StatelessWidget {
   const PlayerPanel({super.key, required this.session});

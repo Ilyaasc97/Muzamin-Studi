@@ -3,10 +3,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
-import '../controllers/timing_session.dart';
-import '../models/segment_type.dart';
-import '../services/quran_api_service.dart';
-import '../services/quran_font_service.dart';
+import '../../controllers/timing_session.dart';
+import '../../models/segment_type.dart';
+import '../../services/quran_api_service.dart';
+import '../../services/quran_font_service.dart';
 
 class QuranFetchDialog extends StatefulWidget {
   const QuranFetchDialog({super.key, required this.session});

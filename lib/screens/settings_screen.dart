@@ -5,7 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:file_selector/file_selector.dart';
 import '../services/audio_cache_service.dart';
 import '../services/settings_service.dart';
-import '../widgets/desktop_window_controls.dart';
+import '../widgets/common/desktop_window_controls.dart';
 import 'package:window_manager/window_manager.dart';
 
 class SettingsScreen extends StatefulWidget {

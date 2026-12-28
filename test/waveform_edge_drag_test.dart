@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tafsir_timing_tool/models/timing_entry.dart';
-import 'package:tafsir_timing_tool/widgets/waveform_widget.dart';
+import 'package:tafsir_timing_tool/widgets/player/waveform_widget.dart';
 
 void main() {
   group('WaveformWidget - Interactive Edge Dragging', () {

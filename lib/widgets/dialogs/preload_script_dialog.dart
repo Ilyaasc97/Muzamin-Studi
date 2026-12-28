@@ -3,7 +3,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
-import '../controllers/timing_session.dart';
+import '../../controllers/timing_session.dart';
 
 class PreloadScriptDialog extends StatefulWidget {
   const PreloadScriptDialog({super.key, required this.session});

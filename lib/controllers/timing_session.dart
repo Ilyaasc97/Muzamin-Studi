@@ -13,6 +13,7 @@ import '../models/preloaded_script_item.dart';
 import '../models/timing_entry.dart';
 import '../services/audio_download_service.dart';
 import '../services/quran_api_service.dart';
+import '../services/quran_filename_parser.dart';
 import '../services/quran_font_service.dart';
 import '../services/session_backup_service.dart';
 import '../services/session_import_service.dart';
@@ -438,6 +439,9 @@ class TimingSession extends ChangeNotifier {
           await player.seek(Duration(milliseconds: clampedMs));
         }
       }
+      if (!preserveEntries && _preloadedScript.isEmpty) {
+        await _tryAutoFetchVersesFromFilename(label);
+      }
       AppLogger.instance.info('تم تحميل الملف الصوتي بنجاح: $label');
       return true;
     } catch (error, stack) {
@@ -452,6 +456,28 @@ class TimingSession extends ChangeNotifier {
       _loading = false;
       _loadingLabel = null;
       notifyListeners();
+    }
+  }
+
+  Future<void> _tryAutoFetchVersesFromFilename(String label) async {
+    try {
+      final parsed = QuranFilenameParser.parse(label);
+      if (parsed == null ||
+          parsed.fromVerse == null ||
+          parsed.toVerse == null) {
+        return;
+      }
+      final verses = await QuranApiService.instance.fetchVersesByRange(
+        fromSurahNumber: parsed.surah.number,
+        fromVerse: parsed.fromVerse!,
+        toSurahNumber: parsed.surah.number,
+        toVerse: parsed.toVerse!,
+      );
+      if (verses.isNotEmpty) {
+        setPreloadedVerses(verses);
+      }
+    } catch (e, stack) {
+      AppLogger.instance.warn('تعذر الجلب التلقائي للآيات من اسم الملف', e, stack);
     }
   }
 

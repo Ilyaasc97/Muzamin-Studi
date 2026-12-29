@@ -33,7 +33,6 @@ class SessionBackupData {
     required this.scriptIndex,
     this.sourceFilePath,
     this.pendingStartMs,
-    this.continuousMode = false,
   });
 
   final List<TimingEntry> entries;
@@ -45,7 +44,6 @@ class SessionBackupData {
   final int scriptIndex;
   final String? sourceFilePath;
   final int? pendingStartMs;
-  final bool continuousMode;
 }
 
 /// خدمة مسؤولة عن حفظ واسترجاع وحذف النسخة الاحتياطية للجلسة في SharedPreferences
@@ -62,7 +60,6 @@ class SessionBackupService {
     required List<PreloadedScriptItem> preloadedScript,
     required int scriptIndex,
     int? pendingStartMs,
-    bool continuousMode = false,
   }) async {
     if (entries.isEmpty && pendingStartMs == null) return;
     try {
@@ -77,7 +74,6 @@ class SessionBackupService {
         'preloadedScript': preloadedScript.map((e) => e.toJson()).toList(),
         'scriptIndex': scriptIndex,
         'pendingStartMs': pendingStartMs,
-        'continuousMode': continuousMode,
         'savedAt': DateTime.now().toIso8601String(),
       };
       await prefs.setString(_backupKey, jsonEncode(backup));
@@ -157,7 +153,6 @@ class SessionBackupService {
         scriptIndex: data['scriptIndex'] as int? ?? 0,
         sourceFilePath: data['sourceFilePath'] as String?,
         pendingStartMs: data['pendingStartMs'] as int?,
-        continuousMode: data['continuousMode'] as bool? ?? false,
       );
     } catch (error, stack) {
       AppLogger.instance.error('خطأ في استرجاع النسخة الاحتياطية', error, stack);

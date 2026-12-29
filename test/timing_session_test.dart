@@ -298,14 +298,12 @@ void main() {
           'idCounter': 2,
           'sourceFilePath': 'non_existent_audio.mp3',
           'pendingStartMs': 1250,
-          'continuousMode': true,
         }),
       );
 
       await session.restoreSessionFromBackup(reloadAudio: true);
       expect(session.entries.length, 2);
       expect(session.pendingStartMs, 1250);
-      expect(session.continuousMode, isTrue);
 
       // عند تحميل ملف غير موجود مع preserveEntries: true لا تُمسح المقاطع
       final result = await session.loadLocalFile(
@@ -376,13 +374,6 @@ void main() {
       expect(session.entries.length, 1);
       session.undoLast();
       expect(session.entries.length, 2);
-    });
-    test('toggleContinuousMode يبدل الوضع المتصل', () {
-      expect(session.continuousMode, isFalse);
-      session.toggleContinuousMode();
-      expect(session.continuousMode, isTrue);
-      session.toggleContinuousMode();
-      expect(session.continuousMode, isFalse);
     });
   });
 }

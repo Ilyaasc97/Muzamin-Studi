@@ -103,8 +103,6 @@
     "normal_speed": "Xawaaraha caadiga ah (1.0x)"
   },
   "recording": {
-    "continuous": "Xiriir",
-    "continuous_tooltip": "Habka xiriirka: marka aayad dhammaato tan xigta isla markiiba way bilaabataa",
     "start_recording": "Calaamadee Bilowga: {type} #{count}",
     "end_recording": "Calaamadee Dhamaadka: {type} #{count}",
     "pending_verse": "Aayadda {count} ayaa socota",

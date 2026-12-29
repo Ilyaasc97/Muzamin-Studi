@@ -297,11 +297,15 @@ void main() {
           'nextVerse': 3,
           'idCounter': 2,
           'sourceFilePath': 'non_existent_audio.mp3',
+          'pendingStartMs': 1250,
+          'continuousMode': true,
         }),
       );
 
       await session.restoreSessionFromBackup(reloadAudio: true);
       expect(session.entries.length, 2);
+      expect(session.pendingStartMs, 1250);
+      expect(session.continuousMode, isTrue);
 
       // عند تحميل ملف غير موجود مع preserveEntries: true لا تُمسح المقاطع
       final result = await session.loadLocalFile(

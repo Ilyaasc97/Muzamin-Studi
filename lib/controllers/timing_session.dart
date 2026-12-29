@@ -414,6 +414,16 @@ class TimingSession extends ChangeNotifier {
       } else {
         await WaveformService.instance.generateFallback();
       }
+      if (preserveEntries && (_entries.isNotEmpty || _pendingStartMs != null)) {
+        final resumeMs = _pendingStartMs ?? _entries.last.endMs;
+        if (resumeMs > 0) {
+          final dur = player.duration;
+          final clampedMs = (dur != null && dur > Duration.zero)
+              ? resumeMs.clamp(0, dur.inMilliseconds)
+              : resumeMs;
+          await player.seek(Duration(milliseconds: clampedMs));
+        }
+      }
       AppLogger.instance.info('تم تحميل الملف الصوتي بنجاح: $label');
       return true;
     } catch (error, stack) {
@@ -546,6 +556,7 @@ class TimingSession extends ChangeNotifier {
 
   void toggleContinuousMode() {
     _continuousMode = !_continuousMode;
+    _scheduleSaveToBackup();
     notifyListeners();
   }
 
@@ -556,6 +567,7 @@ class TimingSession extends ChangeNotifier {
 
     if (_pendingStartMs == null) {
       _pendingStartMs = adjustedMs;
+      _scheduleSaveToBackup();
     } else {
       final int start = _pendingStartMs!;
       final int end = math.max(adjustedMs, start + 1);
@@ -801,6 +813,8 @@ class TimingSession extends ChangeNotifier {
       sourceFilePath: _sourceFilePath,
       preloadedScript: _preloadedScript,
       scriptIndex: _scriptIndex,
+      pendingStartMs: _pendingStartMs,
+      continuousMode: _continuousMode,
     );
   }
 
@@ -820,6 +834,8 @@ class TimingSession extends ChangeNotifier {
       _activeType = backupData.activeType!;
     }
     _activePage = backupData.activePage;
+    _pendingStartMs = backupData.pendingStartMs;
+    _continuousMode = backupData.continuousMode;
     if (backupData.preloadedScript != null) {
       _preloadedScript.clear();
       _preloadedScript.addAll(backupData.preloadedScript!);
@@ -878,6 +894,16 @@ class TimingSession extends ChangeNotifier {
     _idCounter = result.maxId + 1;
     _nextVerse = _entries.length + 1;
     _lastError = null;
+    if (_sourceFilePath != null && _entries.isNotEmpty) {
+      final resumeMs = _entries.last.endMs;
+      if (resumeMs > 0) {
+        final dur = player.duration;
+        final clampedMs = (dur != null && dur > Duration.zero)
+            ? resumeMs.clamp(0, dur.inMilliseconds)
+            : resumeMs;
+        await player.seek(Duration(milliseconds: clampedMs));
+      }
+    }
     _scheduleSaveToBackup();
     AppLogger.instance.info('تم استيراد ${_entries.length} مقطع بنجاح');
     notifyListeners();

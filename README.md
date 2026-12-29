@@ -6,7 +6,7 @@
 [![Flutter](https://img.shields.io/badge/Flutter-3.24+-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-00A98F?style=for-the-badge)](https://flutter.dev)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-1.0.4-emerald?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/Version-1.0.5-emerald?style=for-the-badge)](#)
 
 *أستوديو احترافي مفتوح المصدر لمزامنة الصوت مع النصوص الإسلامية (القرآن الكريم، الأحاديث النبوية، فصول الكتب، الأدعية والأذكار) بدقة المللي ثانية وتصديرها بصيغ إنتاجية فائقة الخفة.*
 

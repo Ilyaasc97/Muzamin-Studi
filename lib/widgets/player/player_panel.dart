@@ -354,139 +354,142 @@ class _StudioControlsBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // صف التحكم الرئيسي في التشغيل في المنتصف
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            IconButton(
-              tooltip: 'keyboard.arrow_down_desc'.tr(),
-              onPressed: () => session.seekRelative(-30000),
-              icon: const Icon(Icons.replay_30_rounded),
-            ),
-            IconButton(
-              tooltip: 'keyboard.arrow_left_desc'.tr(),
-              onPressed: () => session.seekRelative(-5000),
-              icon: const Icon(Icons.replay_5_rounded),
-            ),
-            const SizedBox(width: 6),
-            StreamBuilder<PlayerState>(
-              stream: session.player.playerStateStream,
-              builder: (BuildContext context, AsyncSnapshot<PlayerState> snapshot) {
-                final bool playing = snapshot.data?.playing ?? false;
-                return FilledButton(
-                  onPressed: () => session.togglePlayPause(),
-                  style: FilledButton.styleFrom(
-                    shape: const CircleBorder(),
-                    padding: const EdgeInsets.all(10),
-                    backgroundColor: scheme.primary,
-                    foregroundColor: scheme.onPrimary,
-                  ),
-                  child: Icon(
-                    playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                    size: 24,
-                  ),
-                );
-              },
-            ),
-            const SizedBox(width: 6),
-            IconButton(
-              tooltip: 'keyboard.arrow_right_desc'.tr(),
-              onPressed: () => session.seekRelative(5000),
-              icon: const Icon(Icons.forward_5_rounded),
-            ),
-            IconButton(
-              tooltip: 'keyboard.arrow_up_desc'.tr(),
-              onPressed: () => session.seekRelative(30000),
-              icon: const Icon(Icons.forward_30_rounded),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.center,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // يسار: التحكم بالسرعة
+          _SpeedControl(session: session),
+          const SizedBox(width: 10),
 
-        // صف أدوات السرعة والتأخير والمعاينة
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            _SpeedControl(session: session),
+          // الوسط: أزرار التشغيل والتقديم/التأخير
+          IconButton(
+            tooltip: 'keyboard.arrow_down_desc'.tr(),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => session.seekRelative(-30000),
+            icon: const Icon(Icons.replay_30_rounded),
+          ),
+          IconButton(
+            tooltip: 'keyboard.arrow_left_desc'.tr(),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => session.seekRelative(-5000),
+            icon: const Icon(Icons.replay_5_rounded),
+          ),
+          const SizedBox(width: 4),
+          StreamBuilder<PlayerState>(
+            stream: session.player.playerStateStream,
+            builder: (BuildContext context, AsyncSnapshot<PlayerState> snapshot) {
+              final bool playing = snapshot.data?.playing ?? false;
+              return FilledButton(
+                onPressed: () => session.togglePlayPause(),
+                style: FilledButton.styleFrom(
+                  shape: const CircleBorder(),
+                  padding: const EdgeInsets.all(11),
+                  backgroundColor: scheme.primary,
+                  foregroundColor: scheme.onPrimary,
+                ),
+                child: Icon(
+                  playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                  size: 24,
+                ),
+              );
+            },
+          ),
+          const SizedBox(width: 4),
+          IconButton(
+            tooltip: 'keyboard.arrow_right_desc'.tr(),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => session.seekRelative(5000),
+            icon: const Icon(Icons.forward_5_rounded),
+          ),
+          IconButton(
+            tooltip: 'keyboard.arrow_up_desc'.tr(),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => session.seekRelative(30000),
+            icon: const Icon(Icons.forward_30_rounded),
+          ),
+          const SizedBox(width: 10),
 
-            // تعويض التأخير
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
-              decoration: BoxDecoration(
-                color: scheme.surface,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: 'player.adjust_latency_down'.tr(),
-                    onPressed: () => session.adjustLatency(-50),
-                    visualDensity: VisualDensity.compact,
-                    iconSize: 16,
-                    icon: const Icon(Icons.remove_rounded),
-                  ),
-                  Tooltip(
-                    message: 'player.latency_offset'.tr(),
-                    child: Text(
-                      '${session.latencyOffsetMs > 0 ? "+" : ""}${session.latencyOffsetMs}ms',
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
+          // يمين: تعويض التأخير + الأدوات السريعة
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            decoration: BoxDecoration(
+              color: scheme.surface,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: 'player.adjust_latency_down'.tr(),
+                  onPressed: () => session.adjustLatency(-50),
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 15,
+                  icon: const Icon(Icons.remove_rounded),
+                ),
+                Tooltip(
+                  message: 'player.latency_offset'.tr(),
+                  child: Text(
+                    '${session.latencyOffsetMs > 0 ? "+" : ""}${session.latencyOffsetMs}ms',
+                    style: const TextStyle(
+                      fontFamily: 'monospace',
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11.5,
                     ),
                   ),
-                  IconButton(
-                    tooltip: 'player.adjust_latency_up'.tr(),
-                    onPressed: () => session.adjustLatency(50),
-                    visualDensity: VisualDensity.compact,
-                    iconSize: 16,
-                    icon: const Icon(Icons.add_rounded),
-                  ),
-                ],
-              ),
+                ),
+                IconButton(
+                  tooltip: 'player.adjust_latency_up'.tr(),
+                  onPressed: () => session.adjustLatency(50),
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 15,
+                  icon: const Icon(Icons.add_rounded),
+                ),
+              ],
             ),
+          ),
+          const SizedBox(width: 6),
 
-            // زر التقسيم الذكي حسب السكتات
-            IconButton.filledTonal(
-              tooltip: 'smart_split.tooltip'.tr(),
+          IconButton.filledTonal(
+            tooltip: 'smart_split.tooltip'.tr(),
+            visualDensity: VisualDensity.compact,
+            style: IconButton.styleFrom(
+              backgroundColor: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: session.hasSource ? () => _showSmartSplitDialog(context, session) : null,
+            icon: Icon(Icons.auto_awesome_rounded, size: 17, color: scheme.primary),
+          ),
+          const SizedBox(width: 4),
+
+          IconButton.outlined(
+            tooltip: 'player.replay_last_3s'.tr(),
+            visualDensity: VisualDensity.compact,
+            style: IconButton.styleFrom(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: session.hasSource ? () => session.replayLastSeconds(3) : null,
+            icon: const Icon(Icons.history_rounded, size: 17),
+          ),
+
+          if (session.hasPendingStart) ...[
+            const SizedBox(width: 4),
+            IconButton.outlined(
+              tooltip: 'player.replay_from_start'.tr(),
+              visualDensity: VisualDensity.compact,
               style: IconButton.styleFrom(
-                backgroundColor: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
-              onPressed: session.hasSource ? () => _showSmartSplitDialog(context, session) : null,
-              icon: Icon(Icons.auto_awesome_rounded, size: 18, color: scheme.primary),
+              onPressed: () => session.replayPendingStart(),
+              icon: const Icon(Icons.replay_rounded, size: 17),
             ),
-
-            OutlinedButton.icon(
-              onPressed: session.hasSource ? () => session.replayLastSeconds(3) : null,
-              icon: const Icon(Icons.history_rounded, size: 16),
-              label: Text('player.replay_last_3s'.tr(), style: const TextStyle(fontSize: 12)),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              ),
-            ),
-
-            if (session.hasPendingStart)
-              OutlinedButton.icon(
-                onPressed: () => session.replayPendingStart(),
-                icon: const Icon(Icons.replay_rounded, size: 16),
-                label: Text('player.replay_from_start'.tr(), style: const TextStyle(fontSize: 12)),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                ),
-              ),
           ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 

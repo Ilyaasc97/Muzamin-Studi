@@ -104,7 +104,7 @@
   },
   "recording": {
     "tap_or_enter_start_hint": "Guji halkan ama taabo Enter si aad u bilowdo",
-    "tap_or_enter_end_hint": "Guji halkan ama taabo Enter si aad u dhammayso",
+    "tap_or_enter_end_hint": "Guji halkan ama Enter si aad u kaydiso una bilowdo tan xigta (Esc si loo joojiyo)",
     "start_recording": "Calaamadee Bilowga: {type} #{count}",
     "end_recording": "Calaamadee Dhamaadka: {type} #{count}",
     "pending_verse": "Aayadda {count} ayaa socota",

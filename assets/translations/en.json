@@ -104,7 +104,7 @@
   },
   "recording": {
     "tap_or_enter_start_hint": "Click here or press Enter to mark start",
-    "tap_or_enter_end_hint": "Click here or press Enter to save end",
+    "tap_or_enter_end_hint": "Click here or press Enter to save & start next (Esc to stop)",
     "start_recording": "Mark Start: {type} #{count}",
     "end_recording": "Mark End: {type} #{count}",
     "pending_verse": "Verse {count} is recording",

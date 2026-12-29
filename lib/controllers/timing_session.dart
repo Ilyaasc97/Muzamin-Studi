@@ -615,7 +615,8 @@ class TimingSession extends ChangeNotifier {
 
       _pushUndoSnapshot();
       _entries.add(_buildEntry(start, end));
-      _pendingStartMs = null;
+      // إنهاء الآية الحالية وبدء التالية تلقائياً من نفس اللحظة (وEsc للإيقاف)
+      _pendingStartMs = end;
       _scheduleSaveToBackup();
     }
     notifyListeners();

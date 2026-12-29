@@ -52,13 +52,37 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
   // Give Flutter, including plugins, an opportunity to handle window messages.
+  std::optional<LRESULT> plugin_result;
   if (flutter_controller_) {
-    std::optional<LRESULT> result =
+    plugin_result =
         flutter_controller_->HandleTopLevelWindowProc(hwnd, message, wparam,
                                                       lparam);
-    if (result) {
-      return *result;
+  }
+
+  // Prevent frameless/hidden-title-bar window from covering the Windows Taskbar when maximized.
+  if (message == WM_GETMINMAXINFO) {
+    LRESULT base_result = plugin_result
+        ? *plugin_result
+        : Win32Window::MessageHandler(hwnd, message, wparam, lparam);
+    auto* info = reinterpret_cast<MINMAXINFO*>(lparam);
+    HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+    if (monitor != nullptr) {
+      MONITORINFO mi{};
+      mi.cbSize = sizeof(mi);
+      if (GetMonitorInfo(monitor, &mi)) {
+        RECT work = mi.rcWork;
+        RECT full = mi.rcMonitor;
+        info->ptMaxPosition.x = work.left - full.left;
+        info->ptMaxPosition.y = work.top - full.top;
+        info->ptMaxSize.x = work.right - work.left;
+        info->ptMaxSize.y = work.bottom - work.top;
+      }
     }
+    return base_result;
+  }
+
+  if (plugin_result) {
+    return *plugin_result;
   }
 
   switch (message) {

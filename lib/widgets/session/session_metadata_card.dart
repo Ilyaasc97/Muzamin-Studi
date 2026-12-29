@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 import '../../controllers/timing_session.dart';
+import '../../models/timing_entry.dart';
+import '../../services/quran_font_service.dart';
 import '../../services/settings_service.dart';
 import '../common/preserve_entries_dialog.dart';
 import '../dialogs/preload_script_dialog.dart';
@@ -479,125 +481,275 @@ class _SessionMetadataCardState extends State<SessionMetadataCard> {
                   ],
                 ),
 
-                // شريط إشعار النصوص الملقمة إن وجدت
-                if (widget.session.hasPreloadedScript) ...[
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer.withValues(alpha: 0.25),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: scheme.primary.withValues(alpha: 0.4)),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // شريط العنوان والتحكم
-                        Row(
-                          children: [
-                            Icon(Icons.auto_stories_rounded, size: 16, color: scheme.primary),
-                            const SizedBox(width: 8),
-                            Text(
-                              'script.current_next'.tr(),
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: scheme.primary,
-                                fontWeight: FontWeight.bold,
-                              ),
+                // شريط عرض الآية: يعرض المقطع قيد المراجعة عند الوقوف عليه أو الآية التالية للربط
+                StreamBuilder<Duration>(
+                  stream: widget.session.player.positionStream,
+                  builder: (context, posSnap) {
+                    final posMs = posSnap.data?.inMilliseconds ?? 0;
+                    final reviewEntry = widget.session.entryAtPosition(posMs);
+                    final reviewText =
+                        reviewEntry?.textArabic ?? reviewEntry?.label;
+                    final showReview = reviewEntry != null &&
+                        reviewText != null &&
+                        reviewText.isNotEmpty;
+
+                    if (!showReview && !widget.session.hasPreloadedScript) {
+                      return const SizedBox.shrink();
+                    }
+
+                    if (showReview) {
+                      if (reviewEntry.page != null) {
+                        QuranFontService.instance
+                            .ensurePageFontLoaded(reviewEntry.page!);
+                      }
+                      final isQuran = reviewEntry.type == SegmentType.quran &&
+                          reviewEntry.textArabic != null;
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: RepaintBoundary(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: scheme.tertiaryContainer
+                                  .withValues(alpha: 0.25),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                  color: scheme.tertiary.withValues(alpha: 0.45)),
                             ),
-                            if (widget.session.currentScriptItem?.surahName != null ||
-                                widget.session.currentScriptItem?.page != null) ...[
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                                decoration: BoxDecoration(
-                                  color: scheme.primary.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(
-                                    color: scheme.primary.withValues(alpha: 0.3),
-                                  ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(Icons.hearing_rounded,
+                                        size: 16, color: scheme.tertiary),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'script.reviewing_segment'.tr(),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: scheme.tertiary,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 6, vertical: 1.5),
+                                      decoration: BoxDecoration(
+                                        color: scheme.tertiary
+                                            .withValues(alpha: 0.12),
+                                        borderRadius: BorderRadius.circular(4),
+                                        border: Border.all(
+                                          color: scheme.tertiary
+                                              .withValues(alpha: 0.3),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        [
+                                          reviewEntry.effectiveLabel,
+                                          if (reviewEntry.page != null)
+                                            '${'edit.page'.tr()} ${reviewEntry.page}',
+                                        ].join(' • '),
+                                        style: TextStyle(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: scheme.tertiary,
+                                        ),
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: scheme.tertiary
+                                            .withValues(alpha: 0.15),
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      child: Text(
+                                        '${TimingEntry.formatTime(reviewEntry.startMs)} → ${TimingEntry.formatTime(reviewEntry.endMs)}',
+                                        style: TextStyle(
+                                          fontFamily: 'monospace',
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                          color: scheme.tertiary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                child: Text(
-                                  [
-                                    if (widget.session.currentScriptItem?.surahName != null)
-                                      '${widget.session.currentScriptItem!.surahName} (${widget.session.currentScriptItem!.verseNumber})',
-                                    if (widget.session.currentScriptItem?.page != null)
-                                      '${'edit.page'.tr()} ${widget.session.currentScriptItem!.page}',
-                                  ].join(' • '),
+                                const SizedBox(height: 8),
+                                Text(
+                                  reviewText,
+                                  textAlign: TextAlign.center,
+                                  textDirection: ui.TextDirection.rtl,
                                   style: TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: scheme.primary,
+                                    fontFamily: isQuran
+                                        ? QuranFontService.getFontFamilyForPage(
+                                            reviewEntry.page)
+                                        : null,
+                                    fontSize: isQuran ? 22 : 16,
+                                    height: 1.8,
+                                    fontWeight: FontWeight.w500,
+                                    color: Theme.of(context).brightness ==
+                                            Brightness.dark
+                                        ? Colors.white
+                                        : const Color(0xFF1E293B),
                                   ),
                                 ),
-                              ),
-                            ],
-                            const Spacer(),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: scheme.primary,
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: Text(
-                                'script.progress'.tr(namedArgs: {
-                                  'current': widget.session.currentScriptVerseIndex.toString(),
-                                  'total': widget.session.totalScriptCount.toString(),
-                                }),
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: scheme.onPrimary,
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: scheme.primaryContainer.withValues(alpha: 0.25),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                              color: scheme.primary.withValues(alpha: 0.4)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // شريط العنوان والتحكم
+                            Row(
+                              children: [
+                                Icon(Icons.auto_stories_rounded,
+                                    size: 16, color: scheme.primary),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'script.current_next'.tr(),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: scheme.primary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
+                                if (widget.session.currentScriptItem
+                                            ?.surahName !=
+                                        null ||
+                                    widget.session.currentScriptItem?.page !=
+                                        null) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6, vertical: 1.5),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          scheme.primary.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(4),
+                                      border: Border.all(
+                                        color: scheme.primary
+                                            .withValues(alpha: 0.3),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      [
+                                        if (widget.session.currentScriptItem
+                                                ?.surahName !=
+                                            null)
+                                          '${widget.session.currentScriptItem!.surahName} (${widget.session.currentScriptItem!.verseNumber})',
+                                        if (widget.session.currentScriptItem
+                                                ?.page !=
+                                            null)
+                                          '${'edit.page'.tr()} ${widget.session.currentScriptItem!.page}',
+                                      ].join(' • '),
+                                      style: TextStyle(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.bold,
+                                        color: scheme.primary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                                const Spacer(),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: scheme.primary,
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  child: Text(
+                                    'script.progress'.tr(namedArgs: {
+                                      'current': widget
+                                          .session.currentScriptVerseIndex
+                                          .toString(),
+                                      'total': widget.session.totalScriptCount
+                                          .toString(),
+                                    }),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: scheme.onPrimary,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                IconButton(
+                                  tooltip: 'script.prev'.tr(),
+                                  onPressed: widget.session.canPrevScriptLine
+                                      ? () => widget.session.prevScriptLine()
+                                      : null,
+                                  icon: const Icon(Icons.skip_previous_rounded,
+                                      size: 18),
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                                IconButton(
+                                  tooltip: 'script.skip'.tr(),
+                                  onPressed: widget.session.canSkipScriptLine
+                                      ? () => widget.session.skipScriptLine()
+                                      : null,
+                                  icon: const Icon(Icons.skip_next_rounded,
+                                      size: 18),
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                                IconButton(
+                                  tooltip: 'script.clear'.tr(),
+                                  onPressed: () =>
+                                      widget.session.clearPreloadedScript(),
+                                  icon: Icon(Icons.close_rounded,
+                                      size: 16, color: scheme.error),
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+
+                            // نص الآية موسّط بخط مصحف المدينة
+                            Text(
+                              widget.session.currentScriptLine ?? '',
+                              textAlign: TextAlign.center,
+                              textDirection: ui.TextDirection.rtl,
+                              style: TextStyle(
+                                fontFamily:
+                                    widget.session.currentScriptFontFamily,
+                                fontSize: 22,
+                                height: 1.8,
+                                fontWeight: FontWeight.w500,
+                                color: Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? Colors.white
+                                    : const Color(0xFF1E293B),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            IconButton(
-                              tooltip: 'script.prev'.tr(),
-                              onPressed: widget.session.canPrevScriptLine
-                                  ? () => widget.session.prevScriptLine()
-                                  : null,
-                              icon: const Icon(Icons.skip_previous_rounded, size: 18),
-                              visualDensity: VisualDensity.compact,
-                            ),
-                            IconButton(
-                              tooltip: 'script.skip'.tr(),
-                              onPressed: widget.session.canSkipScriptLine
-                                  ? () => widget.session.skipScriptLine()
-                                  : null,
-                              icon: const Icon(Icons.skip_next_rounded, size: 18),
-                              visualDensity: VisualDensity.compact,
-                            ),
-                            IconButton(
-                              tooltip: 'script.clear'.tr(),
-                              onPressed: () => widget.session.clearPreloadedScript(),
-                              icon: Icon(Icons.close_rounded, size: 16, color: scheme.error),
-                              visualDensity: VisualDensity.compact,
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
-
-                        // نص الآية موسّط بخط مصحف المدينة
-                        Text(
-                          widget.session.currentScriptLine ?? '',
-                          textAlign: TextAlign.center,
-                          textDirection: ui.TextDirection.rtl,
-                          style: TextStyle(
-                            fontFamily: widget.session.currentScriptFontFamily,
-                            fontSize: 22,
-                            height: 1.8,
-                            fontWeight: FontWeight.w500,
-                            color: Theme.of(context).brightness == Brightness.dark
-                                ? Colors.white
-                                : const Color(0xFF1E293B),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                      ),
+                    );
+                  },
+                ),
               ],
             );
           },

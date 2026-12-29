@@ -126,6 +126,22 @@ class TimingSession extends ChangeNotifier {
   }
 
   bool get hasOverlaps => overlappingEntryIds.isNotEmpty;
+
+  /// المقطع المسجل الموافق لموضع التشغيل الحالي أثناء المراجعة
+  TimingEntry? entryAtPosition(int positionMs) {
+    if (_previewingEntryId != null) {
+      for (final e in _entries) {
+        if (e.id == _previewingEntryId) return e;
+      }
+    }
+    if (hasPendingStart || _entries.isEmpty) return null;
+    for (final e in _entries) {
+      if (positionMs >= e.startMs && positionMs < e.endMs) {
+        return e;
+      }
+    }
+    return null;
+  }
   List<String> get preloadedScript =>
       List<String>.unmodifiable(_preloadedScript.map((e) => e.text));
   int get scriptIndex => _scriptIndex;

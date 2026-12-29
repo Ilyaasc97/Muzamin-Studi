@@ -51,6 +51,7 @@
     "preload_btn": "Pre-load Script",
     "script_hint": "Paste verses, Hadiths, or chapters here (one per line)...",
     "current_next": "Next line to link:",
+    "reviewing_segment": "Reviewing:",
     "prev": "Previous line",
     "skip": "Skip this line",
     "clear": "Clear Script",

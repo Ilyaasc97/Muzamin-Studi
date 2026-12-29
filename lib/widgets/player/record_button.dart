@@ -61,7 +61,7 @@ class _RecordButtonState extends State<RecordButton>
         final activeType = widget.session.activeType;
         final typeColor = activeType.colorFor(brightness);
 
-        const buttonHeight = 52.0;
+        const buttonHeight = 56.0;
 
         return RepaintBoundary(
           child: AnimatedBuilder(
@@ -158,56 +158,76 @@ class _RecordButtonState extends State<RecordButton>
                             ),
                             const SizedBox(width: 12),
 
-                            // نص الإجراء الرئيسي
+                            // نص الإجراء الرئيسي مع تلميح واضح للاستخدام
                             Expanded(
-                              child: Row(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Flexible(
-                                    child: Text(
-                                      !hasSource
-                                          ? 'file.select_file_first'.tr()
-                                          : pending
-                                              ? 'recording.end_recording'.tr(namedArgs: {
-                                                  'type': activeType.nameKey.tr(),
-                                                  'count': widget.session.nextVerse.toString(),
-                                                })
-                                              : 'recording.start_recording'.tr(namedArgs: {
-                                                  'type': activeType.nameKey.tr(),
-                                                  'count': widget.session.nextVerse.toString(),
-                                                }),
+                                  Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          !hasSource
+                                              ? 'file.select_file_first'.tr()
+                                              : pending
+                                                  ? 'recording.end_recording'.tr(namedArgs: {
+                                                      'type': activeType.nameKey.tr(),
+                                                      'count': widget.session.nextVerse.toString(),
+                                                    })
+                                                  : 'recording.start_recording'.tr(namedArgs: {
+                                                      'type': activeType.nameKey.tr(),
+                                                      'count': widget.session.nextVerse.toString(),
+                                                    }),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold,
+                                            color: foregroundColor,
+                                            letterSpacing: 0.2,
+                                          ),
+                                        ),
+                                      ),
+                                      if (pending) ...[
+                                        const SizedBox(width: 10),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: Colors.black.withValues(alpha: 0.25),
+                                            borderRadius: BorderRadius.circular(6),
+                                            border: Border.all(
+                                              color: const Color(0xFF5EEAD4).withValues(alpha: 0.4),
+                                              width: 0.8,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            '+${TimingEntry.formatTime(elapsedMs)}',
+                                            style: const TextStyle(
+                                              fontFamily: 'monospace',
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                  if (hasSource)
+                                    Text(
+                                      pending
+                                          ? 'recording.tap_or_enter_end_hint'.tr()
+                                          : 'recording.tap_or_enter_start_hint'.tr(),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: 14.5,
-                                        fontWeight: FontWeight.bold,
-                                        color: foregroundColor,
-                                        letterSpacing: 0.2,
+                                        fontSize: 11,
+                                        color: foregroundColor.withValues(alpha: 0.85),
+                                        fontWeight: FontWeight.w500,
                                       ),
                                     ),
-                                  ),
-                                  if (pending) ...[
-                                    const SizedBox(width: 10),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                      decoration: BoxDecoration(
-                                        color: Colors.black.withValues(alpha: 0.25),
-                                        borderRadius: BorderRadius.circular(6),
-                                        border: Border.all(
-                                          color: const Color(0xFF5EEAD4).withValues(alpha: 0.4),
-                                          width: 0.8,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        '+${TimingEntry.formatTime(elapsedMs)}',
-                                        style: const TextStyle(
-                                          fontFamily: 'monospace',
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
                                 ],
                               ),
                             ),

@@ -35,6 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _initializeSettings();
+    _session.addListener(_restoreShortcutFocusIfNeeded);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkPreviousSession();
     });
@@ -87,6 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _session.removeListener(_restoreShortcutFocusIfNeeded);
     _session.dispose();
     _lessonIdController.dispose();
     _audioUrlController.dispose();
@@ -95,6 +97,18 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _keepShortcutsAlive() {
+    _rootFocus.requestFocus();
+  }
+
+  void _restoreShortcutFocusIfNeeded() {
+    if (!mounted) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    final focused = FocusManager.instance.primaryFocus;
+    if (focused == _rootFocus) return;
+    final ctx = focused?.context;
+    if (ctx != null && ctx.findAncestorWidgetOfExactType<EditableText>() != null) {
+      return;
+    }
     _rootFocus.requestFocus();
   }
 

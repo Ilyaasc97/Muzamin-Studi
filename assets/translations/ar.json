@@ -103,6 +103,8 @@
     "normal_speed": "السرعة الطبيعية (1.0x)"
   },
   "recording": {
+    "tap_or_enter_start_hint": "اضغط هنا أو مفتاح Enter لتسجيل بداية الآية",
+    "tap_or_enter_end_hint": "اضغط هنا أو مفتاح Enter لحفظ نهاية الآية",
     "start_recording": "تحديد بداية: {type} #{count}",
     "end_recording": "تحديد نهاية: {type} #{count}",
     "pending_verse": "الآية {count} قيد التسجيل",

@@ -347,19 +347,21 @@ class _WaveformWidgetState extends State<WaveformWidget> {
                       _hoveredEdge = null;
                     });
                   },
-                  child: CustomPaint(
-                    size: Size(totalWidth, widget.height),
-                    painter: WaveformPainter(
-                      peaks: widget.peaks,
-                      height: widget.height,
-                      position: widget.position,
-                      duration: widget.duration,
-                      entries: widget.entries,
-                      pendingStartMs: widget.pendingStartMs,
-                      activeType: widget.activeType,
-                      themeScheme: scheme,
-                      hoveredEdge: _hoveredEdge,
-                      activeDrag: _activeDrag,
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      size: Size(totalWidth, widget.height),
+                      painter: WaveformPainter(
+                        peaks: widget.peaks,
+                        height: widget.height,
+                        position: widget.position,
+                        duration: widget.duration,
+                        entries: widget.entries,
+                        pendingStartMs: widget.pendingStartMs,
+                        activeType: widget.activeType,
+                        themeScheme: scheme,
+                        hoveredEdge: _hoveredEdge,
+                        activeDrag: _activeDrag,
+                      ),
                     ),
                   ),
                 ),

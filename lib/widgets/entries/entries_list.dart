@@ -112,8 +112,9 @@ class _EntriesListState extends State<EntriesList> {
                         final currentPosMs =
                             posSnap.data?.inMilliseconds ?? 0;
 
-                        return ListView.separated(
-                          controller: _scrollController,
+                        return RepaintBoundary(
+                          child: ListView.separated(
+                            controller: _scrollController,
                           padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
                           itemCount: displayedEntries.length,
                           separatorBuilder: (_, __) =>
@@ -160,6 +161,7 @@ class _EntriesListState extends State<EntriesList> {
                               },
                             );
                           },
+                          ),
                         );
                       },
                     ),

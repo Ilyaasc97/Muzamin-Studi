@@ -29,7 +29,7 @@ class _RecordButtonState extends State<RecordButton>
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1000),
-    )..repeat(reverse: true);
+    );
 
     _pulseAnimation = Tween<double>(begin: 0.8, end: 1.2).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
@@ -49,6 +49,12 @@ class _RecordButtonState extends State<RecordButton>
       builder: (BuildContext context, Widget? _) {
         final bool hasSource = widget.session.hasSource;
         final bool pending = widget.session.hasPendingStart;
+        if (pending && !_pulseController.isAnimating) {
+          _pulseController.repeat(reverse: true);
+        } else if (!pending && _pulseController.isAnimating) {
+          _pulseController.stop();
+          _pulseController.reset();
+        }
         final ColorScheme scheme = Theme.of(context).colorScheme;
         final brightness = Theme.of(context).brightness;
         final isLight = brightness == Brightness.light;
@@ -57,7 +63,8 @@ class _RecordButtonState extends State<RecordButton>
 
         const buttonHeight = 52.0;
 
-        return AnimatedBuilder(
+        return RepaintBoundary(
+          child: AnimatedBuilder(
           animation: _pulseAnimation,
           builder: (context, _) {
             final pulseScale = pending ? _pulseAnimation.value : 1.0;
@@ -339,6 +346,7 @@ class _RecordButtonState extends State<RecordButton>
               ),
             );
           },
+          ),
         );
       },
     );

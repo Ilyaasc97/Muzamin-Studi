@@ -117,6 +117,7 @@ class _RecordButtonState extends State<RecordButton>
               child: Material(
                 color: Colors.transparent,
                 child: InkWell(
+                  canRequestFocus: false,
                   onTap: hasSource ? widget.onPressed : null,
                   borderRadius: BorderRadius.circular(14),
                   child: Padding(

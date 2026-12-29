@@ -75,6 +75,7 @@ class TimingSession extends ChangeNotifier {
   int _idCounter = 0;
   int _nextVerse = 1;
   int? _pendingStartMs;
+  DateTime? _lastMarkTapAt;
   double _speed = 1.0;
   int _latencyOffsetMs = 0;
   SegmentType _activeType = SegmentType.quran;
@@ -596,6 +597,12 @@ class TimingSession extends ChangeNotifier {
 
   void toggleMark() {
     if (_sourceFilePath == null) return;
+    final now = DateTime.now();
+    if (_lastMarkTapAt != null &&
+        now.difference(_lastMarkTapAt!).inMilliseconds < 150) {
+      return;
+    }
+    _lastMarkTapAt = now;
     final int rawMs = player.position.inMilliseconds;
     final int adjustedMs = math.max(0, rawMs - _latencyOffsetMs);
 

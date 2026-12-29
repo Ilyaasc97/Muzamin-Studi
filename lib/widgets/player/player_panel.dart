@@ -27,7 +27,7 @@ class PlayerPanel extends StatelessWidget {
         side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: ListenableBuilder(
           listenable: session,
           builder: (BuildContext context, Widget? _) {
@@ -36,15 +36,15 @@ class PlayerPanel extends StatelessWidget {
               children: <Widget>[
                 // عداد الوقت الرقمي الاحترافي (Studio Timecode)
                 _TimecodeHeader(session: session),
-                const SizedBox(height: 10),
+                const SizedBox(height: 6),
 
                 // قسم الموجة الصوتية التفاعلية
                 _StudioWaveform(session: session),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
 
                 // شريط التمرير الدقيق
                 _PositionSlider(player: session.player),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
 
                 // أزرار التحكم والسرعة والتعويض
                 _StudioControlsBar(session: session),
@@ -380,13 +380,13 @@ class _StudioControlsBar extends StatelessWidget {
                   onPressed: () => session.togglePlayPause(),
                   style: FilledButton.styleFrom(
                     shape: const CircleBorder(),
-                    padding: const EdgeInsets.all(13),
+                    padding: const EdgeInsets.all(10),
                     backgroundColor: scheme.primary,
                     foregroundColor: scheme.onPrimary,
                   ),
                   child: Icon(
                     playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                    size: 26,
+                    size: 24,
                   ),
                 );
               },

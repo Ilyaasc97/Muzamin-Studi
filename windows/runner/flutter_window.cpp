@@ -76,6 +76,11 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
         info->ptMaxPosition.y = work.top - full.top;
         info->ptMaxSize.x = work.right - work.left;
         info->ptMaxSize.y = work.bottom - work.top;
+        // If taskbar is auto-hidden (rcWork == rcMonitor), leave 2px so hovering the bottom edge can reveal it.
+        if (work.bottom == full.bottom && work.top == full.top &&
+            work.left == full.left && work.right == full.right) {
+          info->ptMaxSize.y -= 2;
+        }
       }
     }
     return base_result;

@@ -134,7 +134,7 @@ class TimingSession extends ChangeNotifier {
         if (e.id == _previewingEntryId) return e;
       }
     }
-    if (hasPendingStart || _entries.isEmpty) return null;
+    if (_entries.isEmpty) return null;
     for (final e in _entries) {
       if (positionMs >= e.startMs && positionMs < e.endMs) {
         return e;

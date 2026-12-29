@@ -27,16 +27,11 @@ class HomeControlPanel extends StatelessWidget {
         const SizedBox(height: 8),
         Expanded(
           child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                PlayerPanel(session: session),
-                const SizedBox(height: 10),
-                RecordButton(session: session, onPressed: onMark),
-              ],
-            ),
+            child: PlayerPanel(session: session),
           ),
         ),
+        const SizedBox(height: 8),
+        RecordButton(session: session, onPressed: onMark),
       ],
     );
   }

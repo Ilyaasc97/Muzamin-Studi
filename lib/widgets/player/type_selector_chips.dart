@@ -85,7 +85,7 @@ class TypeSelectorChips extends StatelessWidget {
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -167,7 +167,7 @@ class TypeSelectorChips extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 5),
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final isLight = Theme.of(context).brightness == Brightness.light;
@@ -201,7 +201,7 @@ class TypeSelectorChips extends StatelessWidget {
                                     duration: const Duration(milliseconds: 180),
                                     curve: Curves.easeOutCubic,
                                     padding: const EdgeInsets.symmetric(
-                                      vertical: 6,
+                                      vertical: 4,
                                       horizontal: 4,
                                     ),
                                     decoration: BoxDecoration(

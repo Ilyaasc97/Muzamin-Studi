@@ -225,6 +225,30 @@ class QuranApiService {
     }
   }
 
+  Future<void> ensureLocalDataLoaded() => _loadLocalGlyphsData();
+
+  /// استرجاع النص القرآني لآية من البيانات المحلية بناءً على الصفحة أو اسم السورة
+  String? getVerseTextForAyah({int? page, String? label, required int ayah}) {
+    if (_surahVerseMap != null && label != null && label.isNotEmpty) {
+      for (final surah in surahs) {
+        if (label.contains(surah.nameArabic)) {
+          final list = _surahVerseMap![surah.number];
+          if (list != null) {
+            for (final v in list) {
+              if (v.verseNumber == ayah) return v.textArabic;
+            }
+          }
+        }
+      }
+    }
+    if (page != null && _pageVerseMap != null && _pageVerseMap!.containsKey(page)) {
+      for (final v in _pageVerseMap![page]!) {
+        if (v.verseNumber == ayah) return v.textArabic;
+      }
+    }
+    return null;
+  }
+
   /// استرجاع اسم السورة لرقم آية ورقم صفحة محدد
   String? getSurahNameForAyah({int? page, required int ayah}) {
     if (page != null && _pageVerseMap != null && _pageVerseMap!.containsKey(page)) {

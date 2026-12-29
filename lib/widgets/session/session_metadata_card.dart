@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 
 import '../../controllers/timing_session.dart';
 import '../../models/timing_entry.dart';
+import '../../services/quran_api_service.dart';
 import '../../services/quran_font_service.dart';
 import '../../services/settings_service.dart';
 import '../common/preserve_entries_dialog.dart';
@@ -487,8 +488,29 @@ class _SessionMetadataCardState extends State<SessionMetadataCard> {
                   builder: (context, posSnap) {
                     final posMs = posSnap.data?.inMilliseconds ?? 0;
                     final reviewEntry = widget.session.entryAtPosition(posMs);
-                    final reviewText =
+                    String? reviewText =
                         reviewEntry?.textArabic ?? reviewEntry?.label;
+                    bool isQuranReview = false;
+                    if (reviewEntry != null &&
+                        reviewEntry.type == SegmentType.quran) {
+                      if (reviewEntry.textArabic != null &&
+                          reviewEntry.textArabic!.isNotEmpty) {
+                        isQuranReview = true;
+                      } else {
+                        final fetched = QuranApiService.instance
+                            .getVerseTextForAyah(
+                          page: reviewEntry.page,
+                          label: reviewEntry.label,
+                          ayah: reviewEntry.verseNumber,
+                        );
+                        if (fetched != null && fetched.isNotEmpty) {
+                          reviewText = fetched;
+                          isQuranReview = true;
+                        } else {
+                          QuranApiService.instance.ensureLocalDataLoaded();
+                        }
+                      }
+                    }
                     final showReview = reviewEntry != null &&
                         reviewText != null &&
                         reviewText.isNotEmpty;
@@ -502,8 +524,7 @@ class _SessionMetadataCardState extends State<SessionMetadataCard> {
                         QuranFontService.instance
                             .ensurePageFontLoaded(reviewEntry.page!);
                       }
-                      final isQuran = reviewEntry.type == SegmentType.quran &&
-                          reviewEntry.textArabic != null;
+                      final isQuran = isQuranReview;
                       return Padding(
                         padding: const EdgeInsets.only(top: 10),
                         child: RepaintBoundary(

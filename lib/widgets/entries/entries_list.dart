@@ -5,7 +5,6 @@ import '../../controllers/timing_session.dart';
 import '../../models/timing_entry.dart';
 import 'entries_empty_placeholder.dart';
 import 'entry_tile.dart';
-import 'pending_banner.dart';
 import 'quick_timestamp_edit_dialog.dart';
 import 'segment_edit_dialog.dart';
 
@@ -54,7 +53,6 @@ class _EntriesListState extends State<EntriesList> {
 
         return Column(
           children: <Widget>[
-            PendingBanner(session: widget.session),
             if (widget.session.hasOverlaps)
               Container(
                 margin: const EdgeInsets.fromLTRB(14, 4, 14, 4),

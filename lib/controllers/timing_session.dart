@@ -607,16 +607,26 @@ class TimingSession extends ChangeNotifier {
     final int adjustedMs = math.max(0, rawMs - _latencyOffsetMs);
 
     if (_pendingStartMs == null) {
+      final totalMs = player.duration?.inMilliseconds ?? 0;
+      if (totalMs > 0 && adjustedMs >= totalMs - 50) {
+        return;
+      }
       _pendingStartMs = adjustedMs;
       _scheduleSaveToBackup();
     } else {
       final int start = _pendingStartMs!;
-      final int end = math.max(adjustedMs, start + 1);
+      if (adjustedMs <= start) {
+        return;
+      }
 
       _pushUndoSnapshot();
-      _entries.add(_buildEntry(start, end));
-      // إنهاء الآية الحالية وبدء التالية تلقائياً من نفس اللحظة (وEsc للإيقاف)
-      _pendingStartMs = end;
+      final hadScript = hasPreloadedScript;
+      _entries.add(_buildEntry(start, adjustedMs));
+
+      final totalMs = player.duration?.inMilliseconds ?? 0;
+      final atAudioEnd = totalMs > 0 && adjustedMs >= totalMs - 50;
+      final scriptFinished = hadScript && !hasPreloadedScript;
+      _pendingStartMs = (atAudioEnd || scriptFinished) ? null : adjustedMs;
       _scheduleSaveToBackup();
     }
     notifyListeners();

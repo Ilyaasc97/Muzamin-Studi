@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +14,7 @@ class WaveformWidget extends StatefulWidget {
     super.key,
     required this.peaks,
     required this.position,
+    this.positionListenable,
     required this.duration,
     required this.entries,
     required this.onSeek,
@@ -24,6 +26,7 @@ class WaveformWidget extends StatefulWidget {
 
   final List<double> peaks;
   final Duration position;
+  final ValueListenable<Duration>? positionListenable;
   final Duration duration;
   final List<TimingEntry> entries;
   final void Function(Duration) onSeek;
@@ -48,35 +51,56 @@ class _WaveformWidgetState extends State<WaveformWidget> {
   static const double _edgeHitThreshold = 8.0;
 
   @override
+  void initState() {
+    super.initState();
+    widget.positionListenable?.addListener(_onPositionTick);
+  }
+
+  @override
   void dispose() {
+    widget.positionListenable?.removeListener(_onPositionTick);
     _scrollController.dispose();
     super.dispose();
   }
 
-  @override
-  void didUpdateWidget(covariant WaveformWidget oldWidget) {
-    super.didUpdateWidget(oldWidget);
+  void _onPositionTick() {
+    final pos = widget.positionListenable?.value;
+    if (pos != null) {
+      _maybeAutoScroll(pos);
+    }
+  }
+
+  void _maybeAutoScroll(Duration pos) {
     if (_zoomLevel > 1.0 &&
         !_isDraggingSeek &&
         !_isDraggingEdge &&
         _scrollController.hasClients &&
         widget.duration > Duration.zero) {
-      if (widget.position != oldWidget.position) {
-        final progress =
-            widget.position.inMilliseconds / widget.duration.inMilliseconds;
-        final viewportWidth = _scrollController.position.viewportDimension;
-        final totalWidth = viewportWidth * _zoomLevel;
-        final playheadX = progress * totalWidth;
-        final currentScroll = _scrollController.offset;
+      final progress = pos.inMilliseconds / widget.duration.inMilliseconds;
+      final viewportWidth = _scrollController.position.viewportDimension;
+      final totalWidth = viewportWidth * _zoomLevel;
+      final playheadX = progress * totalWidth;
+      final currentScroll = _scrollController.offset;
 
-        final rightLimit = currentScroll + (viewportWidth * 0.70);
-        final leftLimit = currentScroll + (viewportWidth * 0.15);
-        if (playheadX > rightLimit || playheadX < leftLimit) {
-          final targetScroll = (playheadX - (viewportWidth * 0.35))
-              .clamp(0.0, _scrollController.position.maxScrollExtent);
-          _scrollController.jumpTo(targetScroll);
-        }
+      final rightLimit = currentScroll + (viewportWidth * 0.70);
+      final leftLimit = currentScroll + (viewportWidth * 0.15);
+      if (playheadX > rightLimit || playheadX < leftLimit) {
+        final targetScroll = (playheadX - (viewportWidth * 0.35))
+            .clamp(0.0, _scrollController.position.maxScrollExtent);
+        _scrollController.jumpTo(targetScroll);
       }
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant WaveformWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.positionListenable != widget.positionListenable) {
+      oldWidget.positionListenable?.removeListener(_onPositionTick);
+      widget.positionListenable?.addListener(_onPositionTick);
+    }
+    if (widget.position != oldWidget.position) {
+      _maybeAutoScroll(widget.position);
     }
   }
 
@@ -347,22 +371,37 @@ class _WaveformWidgetState extends State<WaveformWidget> {
                       _hoveredEdge = null;
                     });
                   },
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      size: Size(totalWidth, widget.height),
-                      painter: WaveformPainter(
-                        peaks: widget.peaks,
-                        height: widget.height,
-                        position: widget.position,
-                        duration: widget.duration,
-                        entries: widget.entries,
-                        pendingStartMs: widget.pendingStartMs,
-                        activeType: widget.activeType,
-                        themeScheme: scheme,
-                        hoveredEdge: _hoveredEdge,
-                        activeDrag: _activeDrag,
+                  child: Stack(
+                    children: [
+                      RepaintBoundary(
+                        child: CustomPaint(
+                          size: Size(totalWidth, widget.height),
+                          painter: WaveformPainter(
+                            peaks: widget.peaks,
+                            height: widget.height,
+                            duration: widget.duration,
+                            entries: widget.entries,
+                            themeScheme: scheme,
+                            hoveredEdge: _hoveredEdge,
+                            activeDrag: _activeDrag,
+                          ),
+                        ),
                       ),
-                    ),
+                      RepaintBoundary(
+                        child: CustomPaint(
+                          size: Size(totalWidth, widget.height),
+                          painter: WaveformPlayheadPainter(
+                            height: widget.height,
+                            position: widget.position,
+                            positionListenable: widget.positionListenable,
+                            duration: widget.duration,
+                            pendingStartMs: widget.pendingStartMs,
+                            activeType: widget.activeType,
+                            themeScheme: scheme,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

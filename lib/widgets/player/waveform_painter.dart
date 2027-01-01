@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/timing_entry.dart';
@@ -36,11 +37,8 @@ class ActiveDragEdge {
 class WaveformPainter extends CustomPainter {
   final List<double> peaks;
   final double height;
-  final Duration position;
   final Duration duration;
   final List<TimingEntry> entries;
-  final int? pendingStartMs;
-  final SegmentType activeType;
   final ColorScheme themeScheme;
   final HoveredEdge? hoveredEdge;
   final ActiveDragEdge? activeDrag;
@@ -48,11 +46,8 @@ class WaveformPainter extends CustomPainter {
   WaveformPainter({
     required this.peaks,
     required this.height,
-    required this.position,
     required this.duration,
     required this.entries,
-    required this.pendingStartMs,
-    required this.activeType,
     required this.themeScheme,
     this.hoveredEdge,
     this.activeDrag,
@@ -65,11 +60,6 @@ class WaveformPainter extends CustomPainter {
     final double width = size.width;
     final double centerY = height / 2;
     final double maxAmp = height * 0.42;
-
-    final double playedRatio = duration > Duration.zero
-        ? (position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0)
-        : 0.0;
-    final double playedX = playedRatio * width;
 
     final isLight = themeScheme.brightness == Brightness.light;
     final pxPerMs =
@@ -112,12 +102,7 @@ class WaveformPainter extends CustomPainter {
     final double actualBarWidth = math.max(1.2, barWidth - barSpacing);
 
     final bgPaint = Paint()
-      ..color = themeScheme.primary.withValues(alpha: isLight ? 0.30 : 0.40)
-      ..strokeWidth = actualBarWidth
-      ..strokeCap = StrokeCap.round;
-
-    final playedPaint = Paint()
-      ..color = themeScheme.primary
+      ..color = themeScheme.primary.withValues(alpha: isLight ? 0.35 : 0.45)
       ..strokeWidth = actualBarWidth
       ..strokeCap = StrokeCap.round;
 
@@ -128,7 +113,7 @@ class WaveformPainter extends CustomPainter {
       canvas.drawLine(
         Offset(x, centerY - amp),
         Offset(x, centerY + amp),
-        x <= playedX ? playedPaint : bgPaint,
+        bgPaint,
       );
     }
 
@@ -238,63 +223,6 @@ class WaveformPainter extends CustomPainter {
         }
       }
 
-      // رسم المقطع الجاري تسجيله حالياً (Glowing Active Segment Backdrop)
-      if (pendingStartMs != null) {
-        final startX = pendingStartMs! * pxPerMs;
-        final currentX = position.inMilliseconds * pxPerMs;
-        final liveWidth = math.max(2.0, currentX - startX);
-        final liveColor = activeType.colorFor(themeScheme.brightness);
-
-        final rect = Rect.fromLTWH(startX, 0, liveWidth, height);
-
-        // تدرج ضوئي حي متوهج (Glowing Teal Gradient)
-        final glowShader = ui.Gradient.linear(
-          Offset(startX, 0),
-          Offset(currentX, 0),
-          [
-            liveColor.withValues(alpha: isLight ? 0.16 : 0.22),
-            liveColor.withValues(alpha: isLight ? 0.38 : 0.48),
-          ],
-        );
-        canvas.drawRect(rect, Paint()..shader = glowShader);
-
-        // خط علوي بوهج مضيء ساطع (Glowing Neon Top Border)
-        canvas.drawLine(
-          Offset(startX, 1),
-          Offset(currentX, 1),
-          Paint()
-            ..color = liveColor.withValues(alpha: 0.5)
-            ..strokeWidth = 6
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-        );
-        canvas.drawLine(
-          Offset(startX, 0),
-          Offset(currentX, 0),
-          Paint()
-            ..color = liveColor
-            ..strokeWidth = 3.5,
-        );
-
-        // خط بداية المقطع المعلق مع شارة علوية
-        canvas.drawLine(
-          Offset(startX, 0),
-          Offset(startX, height),
-          Paint()
-            ..color = liveColor
-            ..strokeWidth = 2.5,
-        );
-        canvas.drawCircle(Offset(startX, 4), 4, Paint()..color = liveColor);
-
-        // خط المؤشر الجاري النشط في نهاية المقطع المفتوح
-        canvas.drawLine(
-          Offset(currentX, 0),
-          Offset(currentX, height),
-          Paint()
-            ..color = liveColor.withValues(alpha: 0.9)
-            ..strokeWidth = 2.0,
-        );
-      }
-
       // رسم شارة السحب التفاعلي الحي (Floating Badge)
       if (activeDrag != null) {
         final dragX = activeDrag!.currentMs * pxPerMs;
@@ -347,36 +275,6 @@ class WaveformPainter extends CustomPainter {
 
         tp.paint(canvas, Offset(badgeLeft + 8, badgeTop + 4));
       }
-    }
-
-    // مؤشر التشغيل المتحرك (Playhead Needle)
-    if (duration > Duration.zero) {
-      final playheadPaint = Paint()
-        ..color = Colors.white
-        ..strokeWidth = 2.0;
-
-      // الخط العمودي الكامل
-      canvas.drawLine(
-        Offset(playedX, 0),
-        Offset(playedX, height),
-        playheadPaint,
-      );
-
-      // رأس المؤشر في الأعلى
-      final pathTop = Path()
-        ..moveTo(playedX - 5, 0)
-        ..lineTo(playedX + 5, 0)
-        ..lineTo(playedX, 7)
-        ..close();
-      canvas.drawPath(pathTop, Paint()..color = Colors.white);
-
-      // رأس المؤشر في الأسفل
-      final pathBottom = Path()
-        ..moveTo(playedX - 5, height)
-        ..lineTo(playedX + 5, height)
-        ..lineTo(playedX, height - 7)
-        ..close();
-      canvas.drawPath(pathBottom, Paint()..color = Colors.white);
     }
   }
 
@@ -438,14 +336,143 @@ class WaveformPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant WaveformPainter oldDelegate) {
-    return oldDelegate.position != position ||
-        oldDelegate.duration != duration ||
+    return oldDelegate.duration != duration ||
         oldDelegate.peaks != peaks ||
         oldDelegate.entries != entries ||
-        oldDelegate.pendingStartMs != pendingStartMs ||
-        oldDelegate.activeType != activeType ||
         oldDelegate.themeScheme != themeScheme ||
         oldDelegate.hoveredEdge != hoveredEdge ||
         oldDelegate.activeDrag != activeDrag;
+  }
+}
+
+/// طبقة خفيفة لرسم مؤشر التشغيل والمقطع النشط فقط دون إعادة رسم الموجة الثابتة.
+class WaveformPlayheadPainter extends CustomPainter {
+  final double height;
+  final Duration position;
+  final ValueListenable<Duration>? positionListenable;
+  final Duration duration;
+  final int? pendingStartMs;
+  final SegmentType activeType;
+  final ColorScheme themeScheme;
+
+  WaveformPlayheadPainter({
+    required this.height,
+    required this.position,
+    this.positionListenable,
+    required this.duration,
+    required this.pendingStartMs,
+    required this.activeType,
+    required this.themeScheme,
+  }) : super(repaint: positionListenable);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (duration <= Duration.zero) return;
+
+    final Duration effectivePos = positionListenable?.value ?? position;
+    final double width = size.width;
+    final double playedRatio =
+        (effectivePos.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0);
+    final double playedX = playedRatio * width;
+    final double pxPerMs = width / duration.inMilliseconds;
+    final bool isLight = themeScheme.brightness == Brightness.light;
+
+    // تظليل خفيف للجزء الذي تم تشغيله بدلاً من إعادة رسم كل أعمدة الموجة
+    if (playedX > 0) {
+      canvas.drawRect(
+        Rect.fromLTWH(0, 0, playedX, height),
+        Paint()
+          ..color =
+              themeScheme.primary.withValues(alpha: isLight ? 0.08 : 0.12),
+      );
+      canvas.drawLine(
+        Offset(0, height / 2),
+        Offset(playedX, height / 2),
+        Paint()
+          ..color = themeScheme.primary.withValues(alpha: 0.55)
+          ..strokeWidth = 1.5,
+      );
+    }
+
+    // رسم المقطع الجاري تسجيله حالياً (Glowing Active Segment Backdrop)
+    if (pendingStartMs != null) {
+      final startX = pendingStartMs! * pxPerMs;
+      final currentX = effectivePos.inMilliseconds * pxPerMs;
+      final liveWidth = math.max(2.0, currentX - startX);
+      final liveColor = activeType.colorFor(themeScheme.brightness);
+
+      final rect = Rect.fromLTWH(startX, 0, liveWidth, height);
+
+      final glowShader = ui.Gradient.linear(
+        Offset(startX, 0),
+        Offset(currentX, 0),
+        [
+          liveColor.withValues(alpha: isLight ? 0.16 : 0.22),
+          liveColor.withValues(alpha: isLight ? 0.38 : 0.48),
+        ],
+      );
+      canvas.drawRect(rect, Paint()..shader = glowShader);
+
+      canvas.drawLine(
+        Offset(startX, 0),
+        Offset(currentX, 0),
+        Paint()
+          ..color = liveColor
+          ..strokeWidth = 3.5,
+      );
+
+      canvas.drawLine(
+        Offset(startX, 0),
+        Offset(startX, height),
+        Paint()
+          ..color = liveColor
+          ..strokeWidth = 2.5,
+      );
+      canvas.drawCircle(Offset(startX, 4), 4, Paint()..color = liveColor);
+
+      canvas.drawLine(
+        Offset(currentX, 0),
+        Offset(currentX, height),
+        Paint()
+          ..color = liveColor.withValues(alpha: 0.9)
+          ..strokeWidth = 2.0,
+      );
+    }
+
+    // مؤشر التشغيل المتحرك (Playhead Needle)
+    final playheadPaint = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 2.0;
+
+    canvas.drawLine(
+      Offset(playedX, 0),
+      Offset(playedX, height),
+      playheadPaint,
+    );
+
+    final pathTop = Path()
+      ..moveTo(playedX - 5, 0)
+      ..lineTo(playedX + 5, 0)
+      ..lineTo(playedX, 7)
+      ..close();
+    canvas.drawPath(pathTop, Paint()..color = Colors.white);
+
+    final pathBottom = Path()
+      ..moveTo(playedX - 5, height)
+      ..lineTo(playedX + 5, height)
+      ..lineTo(playedX, height - 7)
+      ..close();
+    canvas.drawPath(pathBottom, Paint()..color = Colors.white);
+  }
+
+  @override
+  bool shouldRepaint(covariant WaveformPlayheadPainter oldDelegate) {
+    return oldDelegate.position != position ||
+        oldDelegate.positionListenable != positionListenable ||
+        oldDelegate.duration != duration ||
+        oldDelegate.pendingStartMs != pendingStartMs ||
+        oldDelegate.activeType != activeType ||
+        oldDelegate.themeScheme != themeScheme ||
+        oldDelegate.height != height;
   }
 }

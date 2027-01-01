@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 
@@ -21,9 +23,63 @@ class _EntriesListState extends State<EntriesList> {
   final ScrollController _scrollController = ScrollController();
   int _previousCount = 0;
   SegmentType? _filterType; // null = عرض الكل
+  final ValueNotifier<({Set<int> activeIds, bool isPlaying})> _playbackState =
+      ValueNotifier((activeIds: <int>{}, isPlaying: false));
+  StreamSubscription<Duration>? _positionSub;
+  StreamSubscription<bool>? _playingSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _bindPlayerStreams();
+  }
+
+  @override
+  void didUpdateWidget(covariant EntriesList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.session != widget.session) {
+      _positionSub?.cancel();
+      _playingSub?.cancel();
+      _bindPlayerStreams();
+    }
+  }
+
+  void _bindPlayerStreams() {
+    _positionSub = widget.session.player.positionStream.listen((pos) {
+      _syncPlaybackState(pos.inMilliseconds, widget.session.player.playing);
+    });
+    _playingSub = widget.session.player.playingStream.listen((playing) {
+      _syncPlaybackState(
+        widget.session.player.position.inMilliseconds,
+        playing,
+      );
+    });
+  }
+
+  void _syncPlaybackState(int posMs, bool playing) {
+    final nextIds = <int>{};
+    final previewId = widget.session.previewingEntryId;
+    if (previewId != null && playing) {
+      nextIds.add(previewId);
+    }
+    for (final entry in widget.session.entries) {
+      if (posMs >= entry.startMs && posMs <= entry.endMs) {
+        nextIds.add(entry.id);
+      }
+    }
+    final prev = _playbackState.value;
+    final sameIds = prev.activeIds.length == nextIds.length &&
+        prev.activeIds.containsAll(nextIds);
+    if (prev.isPlaying != playing || !sameIds) {
+      _playbackState.value = (activeIds: nextIds, isPlaying: playing);
+    }
+  }
 
   @override
   void dispose() {
+    _positionSub?.cancel();
+    _playingSub?.cancel();
+    _playbackState.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -104,12 +160,9 @@ class _EntriesListState extends State<EntriesList> {
                       hasFile: widget.session.sourceFilePath != null,
                       isFiltered: _filterType != null,
                     )
-                  : StreamBuilder<Duration>(
-                      stream: widget.session.player.positionStream,
-                      builder: (context, posSnap) {
-                        final currentPosMs =
-                            posSnap.data?.inMilliseconds ?? 0;
-
+                  : ValueListenableBuilder<({Set<int> activeIds, bool isPlaying})>(
+                      valueListenable: _playbackState,
+                      builder: (context, playback, _) {
                         return RepaintBoundary(
                           child: ListView.separated(
                             controller: _scrollController,
@@ -121,16 +174,15 @@ class _EntriesListState extends State<EntriesList> {
                             final TimingEntry entry = displayedEntries[index];
                             final bool isPlayingPreview =
                                 widget.session.previewingEntryId == entry.id &&
-                                    widget.session.player.playing;
+                                    playback.isPlaying;
                             final bool isCurrent = isPlayingPreview ||
-                                (currentPosMs >= entry.startMs &&
-                                    currentPosMs <= entry.endMs);
+                                playback.activeIds.contains(entry.id);
 
                             return EntryTile(
                               entry: entry,
                               isCurrent: isCurrent,
                               isPlaying: isPlayingPreview ||
-                                  (isCurrent && widget.session.player.playing),
+                                  (isCurrent && playback.isPlaying),
                               onDelete: () =>
                                   widget.session.deleteEntry(entry.id),
                               onPlay: () =>

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -69,13 +70,10 @@ class _TimecodeHeader extends StatelessWidget {
     return StreamBuilder<Duration>(
       stream: session.player.positionStream,
       builder: (BuildContext context, AsyncSnapshot<Duration> posSnap) {
-        return StreamBuilder<Duration?>(
-          stream: session.player.durationStream,
-          builder: (BuildContext context, AsyncSnapshot<Duration?> durSnap) {
-            final int posMs = posSnap.data?.inMilliseconds ?? 0;
-            final int durMs = durSnap.data?.inMilliseconds ?? 0;
+        final int posMs = posSnap.data?.inMilliseconds ?? 0;
+        final int durMs = session.player.duration?.inMilliseconds ?? 0;
 
-            return Row(
+        return Row(
               children: [
                 // العداد الرقمي
                 Container(
@@ -150,8 +148,6 @@ class _TimecodeHeader extends StatelessWidget {
                   ),
               ],
             );
-          },
-        );
       },
     );
   }
@@ -169,17 +165,29 @@ class _StudioWaveform extends StatefulWidget {
 class _StudioWaveformState extends State<_StudioWaveform> {
   // متتبع محلي للمسار المُولَّد - يحل مشكلة المقارنة بنفس النسخة
   String? _lastGeneratedPath;
+  final ValueNotifier<Duration> _positionNotifier =
+      ValueNotifier<Duration>(Duration.zero);
+  StreamSubscription<Duration>? _positionSub;
 
   @override
   void initState() {
     super.initState();
     // الاستماع لـ WaveformService لإعادة البناء عند جاهزية الـ peaks
     WaveformService.instance.addListener(_onWaveformChanged);
+    _bindPositionStream();
     _checkAndGenerate();
+  }
+
+  void _bindPositionStream() {
+    _positionSub = widget.session.player.positionStream.listen((pos) {
+      _positionNotifier.value = pos;
+    });
   }
 
   @override
   void dispose() {
+    _positionSub?.cancel();
+    _positionNotifier.dispose();
     WaveformService.instance.removeListener(_onWaveformChanged);
     super.dispose();
   }
@@ -191,6 +199,10 @@ class _StudioWaveformState extends State<_StudioWaveform> {
   @override
   void didUpdateWidget(covariant _StudioWaveform oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.session != widget.session) {
+      _positionSub?.cancel();
+      _bindPositionStream();
+    }
     _checkAndGenerate();
   }
 
@@ -231,24 +243,18 @@ class _StudioWaveformState extends State<_StudioWaveform> {
               padding: const EdgeInsets.all(4),
               child: Stack(
                 children: [
-                  StreamBuilder<Duration>(
-                    stream: widget.session.player.positionStream,
-                    builder: (context, posSnapshot) {
-                      final position = posSnapshot.data ?? widget.session.player.position;
-                      final duration = widget.session.player.duration ?? Duration.zero;
-
-                      return WaveformWidget(
-                        peaks: WaveformService.instance.peaks,
-                        position: position,
-                        duration: duration,
-                        entries: widget.session.entries,
-                        pendingStartMs: widget.session.pendingStartMs,
-                        activeType: widget.session.activeType,
-                        onSeek: (pos) => widget.session.player.seek(pos),
-                        onEntryChanged: (updated) => widget.session.updateEntry(updated),
-                        height: waveformHeight,
-                      );
-                    },
+                  WaveformWidget(
+                    peaks: WaveformService.instance.peaks,
+                    position: Duration.zero,
+                    positionListenable: _positionNotifier,
+                    duration: widget.session.player.duration ?? Duration.zero,
+                    entries: widget.session.entries,
+                    pendingStartMs: widget.session.pendingStartMs,
+                    activeType: widget.session.activeType,
+                    onSeek: (pos) => widget.session.player.seek(pos),
+                    onEntryChanged: (updated) =>
+                        widget.session.updateEntry(updated),
+                    height: waveformHeight,
                   ),
                   // مؤشر صغير في الزاوية للتمييز السريع
                   if (isGenerating)
@@ -302,13 +308,10 @@ class _PositionSliderState extends State<_PositionSlider> {
     return StreamBuilder<Duration>(
       stream: widget.player.positionStream,
       builder: (BuildContext context, AsyncSnapshot<Duration> posSnap) {
-        return StreamBuilder<Duration?>(
-          stream: widget.player.durationStream,
-          builder: (BuildContext context, AsyncSnapshot<Duration?> durSnap) {
-            final double positionMs =
-                (posSnap.data?.inMilliseconds ?? 0).toDouble();
-            final double durationMs =
-                (durSnap.data?.inMilliseconds ?? 0).toDouble();
+        final double positionMs =
+            (posSnap.data?.inMilliseconds ?? 0).toDouble();
+        final double durationMs =
+            (widget.player.duration?.inMilliseconds ?? 0).toDouble();
 
             // نمسح قيمة السحب بعدما يلحقها المشغل حتى لا "يرتد" المؤشر.
             if (_dragValue != null &&
@@ -338,8 +341,6 @@ class _PositionSliderState extends State<_PositionSlider> {
                 },
               ),
             );
-          },
-        );
       },
     );
   }
